@@ -2001,7 +2001,7 @@ function enhanceManager(root) {
             }
         }
         for (const [key, node] of counts) setText(node, totals[key]);
-        const grouped = !activeGroup && activeFilter === 'all';
+        const grouped = !activeGroup && ['all', 'enabled', 'disabled'].includes(activeFilter);
         const reveal = words.length > 0 || selectionMode;
         builtInSection.render(builtin, grouped, reveal, changed);
         externalSection.render(external, grouped, reveal, changed);
