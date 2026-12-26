@@ -1697,6 +1697,14 @@ function createGroupEditor({ root, cards, groups, current, initial, onFinish }) 
     } };
 }
 
+// SillyTavern пересоздаёт окно после смены порядка сортировки.
+let sortRestore = null;
+let sortExpiry;
+function clearSortRestore() {
+    clearTimeout(sortExpiry);
+    sortRestore = null;
+}
+
 function enhanceManager(root) {
     if (!(root instanceof HTMLElement) || root.dataset.semEnhanced === 'true') return;
 
@@ -2033,6 +2041,14 @@ function enhanceManager(root) {
         if (button && !operationBusy) changeFilter(button.dataset.filter);
     });
     const groups = readGroups();
+    sortButton?.addEventListener('click', () => {
+        clearSortRestore();
+        sortRestore = {
+            filter: activeFilter, groupId: activeGroup?.id, query: search.value,
+            selectionMode, checked: new Set(selectable.filter(c => c.check.checked).map(c => c.id)),
+        };
+        sortExpiry = setTimeout(clearSortRestore, 15000);
+    }, { capture: true });
     function renderGroupNav() {
         const ids = new Set(cards.map(card => card.id));
         groupNav.replaceChildren(...groups.map(group => {
@@ -2569,6 +2585,8 @@ function enhanceManager(root) {
     const rowsObserver = new MutationObserver(records => {
         if (!records.some(record => [...record.addedNodes, ...record.removedNodes]
             .some(node => node.matches?.('.extension_block')))) return;
+        // Вариант сортировки на месте уже сохраняет активный фильтр.
+        if (root.isConnected && sortRestore && sortButton?.isConnected) clearSortRestore();
         if (openCard && !root.contains(openCard)) closeActions();
         for (const list of [externalBlocks, cards, selectable]) list.length = 0;
         stateObserver.disconnect();
@@ -2589,7 +2607,17 @@ function enhanceManager(root) {
     for (const container of [externalContainer, builtInContainer]) rowsObserver.observe(container, { childList: true });
     // The popup can be reopened. Both observers only reference its own subtree.
 
-    applyFilters(true);
+    if (sortRestore) {
+        const saved = sortRestore;
+        clearSortRestore();
+        search.value = saved.query;
+        const group = groups.find(item => item.id === saved.groupId);
+        changeFilter(saved.filter === 'group' && !group ? 'all' : saved.filter, group ?? null);
+        if (saved.selectionMode) {
+            for (const card of selectable) card.check.checked = saved.checked.has(card.id);
+            setSelectionMode(true);
+        }
+    } else applyFilters(true);
     updateSelection();
 }
 
@@ -2636,6 +2664,7 @@ function init() {
     observer.observe(document.body, { childList: true, subtree: true });
 
     const nativeButton = document.querySelector('#extensions_details');
+    nativeButton?.addEventListener('click', clearSortRestore, true);
     nativeButton?.classList.add('sem-manager-entry');
 }
 
