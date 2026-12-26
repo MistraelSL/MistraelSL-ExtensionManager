@@ -1,1944 +1,1239 @@
-/* MistraelSL Extension Manager
- * The native SillyTavern manager remains in control of extension operations.
- * This stylesheet scopes every visual override to the enhanced manager only.
- */
+/* MistraelSL Extension Manager · © 2026 MistraelSL. See LICENSE. */
+/* Keep the original Tavern DOM and delegated handlers. Important layer priority
+   runs from left to right, ahead of unlayered theme rules in either load order. */
+@layer mistrael-em.visibility, mistrael-em.ui, mistrael-em.reset;
 
-.popup.sem-dialog {
-    --sem-accent: var(--SmartThemeQuoteColor, #9f86ff);
-    --sem-tint: var(--SmartThemeBlurTintColor, #171522);
-    --sem-secondary: rgba(92, 180, 255, 0.12);
-    --sem-glass-opacity: 74%;
-    --sem-glass-strong-opacity: 89%;
-    --sem-surface-opacity: 80%;
-    --sem-font-adjust: 0px;
-    --sem-positive: #73d9ad;
-    --sem-warning: #f2bd72;
-    --sem-danger: #ff7587;
-    --sem-text: var(--SmartThemeBodyColor, #f4f1ff);
-    --sem-muted: color-mix(in srgb, var(--sem-text) 58%, transparent);
-    --sem-border: color-mix(in srgb, var(--SmartThemeBorderColor, #ffffff) 58%, transparent);
-    --sem-glass: color-mix(in srgb, var(--sem-tint) var(--sem-glass-opacity), transparent);
-    --sem-glass-strong: color-mix(in srgb, var(--sem-tint) var(--sem-glass-strong-opacity), transparent);
-    --sem-surface: color-mix(in srgb, var(--sem-tint) var(--sem-surface-opacity), rgba(255, 255, 255, 0.05));
-
-    width: min(1120px, calc(100vw - 30px));
-    width: min(1120px, calc(100dvw - 30px));
-    height: min(880px, calc(100vh - 30px));
-    height: min(880px, calc(100dvh - 30px));
-    max-width: none;
-    max-height: none;
-    padding: 0;
-    overflow: hidden;
-    text-align: start;
-    color: var(--sem-text);
-    border: 1px solid var(--sem-border);
-    border-radius: 24px;
-    background:
-        radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--sem-accent) 22%, transparent), transparent 38%),
-        radial-gradient(circle at 88% 12%, var(--sem-secondary), transparent 32%),
-        var(--sem-glass);
-    box-shadow:
-        0 30px 90px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(28px) saturate(135%);
-    -webkit-backdrop-filter: blur(28px) saturate(135%);
-    position: relative;
+@layer mistrael-em.visibility {
+    .sem-root [hidden], .sem-root .displayNone,
+    .sem-root .sem-native-bulk-header-hidden, .sem-root .sem-native-bulk-hidden,
+    .sem-profile-overlay [hidden], .sem-dialog .popup-controls .displayNone,
+    .sem-root.is-selection-mode .sem-card :is(.extension_toggle,.sem-details,.extension_actions),
+    .sem-card:not(.sem-expanded) .extension_actions .menu_button:not(.btn_update) {
+        display:none !important;
+    }
 }
 
-.popup.sem-dialog::backdrop {
-    background: rgba(5, 5, 10, 0.48);
-    backdrop-filter: blur(12px) saturate(80%);
-    -webkit-backdrop-filter: blur(12px) saturate(80%);
+@layer mistrael-em.reset {
+    /* Revert the theme, retaining native form behavior. Font Awesome owns
+       its glyphs and SVG children retain their presentation attributes. */
+    .popup.sem-dialog,
+    .sem-dialog > .popup-body,
+    .sem-dialog > .popup-body > :is(.popup-content,.popup-controls),
+    :is(.sem-root,.sem-profile-overlay),
+    :is(.sem-root,.sem-profile-overlay) :not(i,.fa-solid,.fa-regular,.fa-brands,svg *) {
+        all:revert !important;
+        box-sizing:border-box !important;
+    }
+    .popup.sem-dialog {
+        font:400 16px/1.4 var(--sem-family) !important;
+        text-shadow:none !important;
+        text-transform:none !important;
+        letter-spacing:normal !important;
+        word-spacing:normal !important;
+        white-space:normal !important;
+        text-indent:0 !important;
+        overflow-wrap:normal !important;
+        word-break:normal !important;
+        pointer-events:auto !important;
+        visibility:visible !important;
+        user-select:auto !important;
+        color-scheme:dark !important;
+    }
+    .sem-dialog :is(.sem-root,.sem-profile-overlay) :is(input,button,output) {
+        font:inherit !important;
+        color:inherit !important;
+        text-align:inherit !important;
+    }
+    .sem-dialog :is(.sem-root,.sem-profile-overlay) :is(.fa-solid,.fa-regular),
+    .sem-dialog .popup-button-close.fa-solid {
+        font-family:var(--fa-family-classic,"Font Awesome 6 Free"),"Font Awesome 7 Free","Font Awesome 5 Free" !important;
+        line-height:1 !important;
+        color:inherit !important;
+        font-style:normal !important;
+        text-shadow:none !important;
+        text-transform:none !important;
+        filter:none !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0 !important;
+        flex-shrink:0 !important;
+    }
+    .sem-dialog .fa-solid {font-weight:900 !important}
+    .sem-dialog :is(.fa-solid,.fa-regular)::before {font-family:inherit !important; font-weight:inherit !important}
+    .sem-dialog :is(.sem-root,.sem-profile-overlay) :not(i,.fa-solid,.fa-regular,.fa-brands,svg,svg *)::before,
+    .sem-dialog :is(.sem-root,.sem-profile-overlay) :not(i,.fa-solid,.fa-regular,.fa-brands,svg,svg *)::after,
+    .sem-dialog :is(.popup-body,.popup-content,.popup-controls,.popup-controls .menu_button)::before,
+    .sem-dialog :is(.popup-body,.popup-content,.popup-controls,.popup-controls .menu_button)::after,
+    .popup.sem-dialog::before,.popup.sem-dialog::after {
+        all:initial !important;
+        font:inherit !important; color:inherit !important;
+        box-sizing:border-box !important;
+        content:none !important;
+    }
+    .sem-dialog :is(.sem-root,.sem-profile-overlay) input::placeholder {
+        opacity:1 !important; font:inherit !important; color:var(--sem-muted) !important;
+    }
 }
 
-.popup.sem-dialog .popup-body {
-    max-height: none;
-    padding: 0;
-}
+@layer mistrael-em.ui {
+    .popup.sem-dialog {
+        --sem-family:"Segoe UI",system-ui,sans-serif !important;
+        position:fixed !important; inset:0 !important; margin:auto !important; box-sizing:border-box !important;
+    }
+    .popup.sem-dialog[data-sem-theme=native] {
+        --sem-family:var(--mainFontFamily,system-ui,sans-serif) !important;
+        color-scheme:normal !important;
+    }
+    .popup.sem-dialog .popup-body {
+        display:flex !important; flex-direction:column !important; width:100% !important; overflow:hidden !important;
+    }
+    .popup.sem-dialog .popup-button-close {
+        position:absolute !important; width:24px !important; height:24px !important; font-size:20px !important; cursor:pointer !important;
+    }
+    .popup.sem-dialog .popup-content {display:block !important; width:100% !important; min-width:0 !important}
+    .popup.sem-dialog .popup-controls {
+        display:flex !important; justify-content:center !important; align-items:center !important;
+        align-self:stretch !important; flex-wrap:wrap !important; gap:10px !important;
+    }
+    /* Do not override display here. Tavern can hide individual popup controls. */
+    .popup.sem-dialog .popup-controls .menu_button {
+        box-sizing:border-box !important; position:static !important; width:auto !important; min-width:0 !important; max-width:100% !important;
+        height:auto !important; min-height:40px !important; padding:9px 18px !important; font:500 14px/1.4 var(--sem-family) !important;
+        text-shadow:none !important; text-transform:none !important; letter-spacing:normal !important;
+        transform:none !important; filter:none !important; outline:none !important; box-shadow:none !important;
+        border:1px solid var(--sem-line) !important; background:var(--sem-wash) !important; cursor:pointer !important;
+    }
+    .popup.sem-dialog .popup-controls .menu_button:hover {background:var(--sem-highlight) !important}
+    .popup.sem-dialog .popup-controls .menu_button:focus-visible {outline:2px solid var(--sem-accent) !important}
+    .sem-dialog .popup-controls small {margin-right:auto !important; font:400 12px/1.3 var(--sem-family) !important; color:var(--sem-muted) !important}
+    .sem-root .sem-star svg {fill:currentColor !important}
+    .sem-root .sem-installer {font:inherit !important}
 
-.popup.sem-dialog .popup-content {
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-}
+    .sem-root .sem-section-toggle {font:inherit !important}
+    .sem-root .sem-select-visual::after,.sem-root .sem-profile-check-visual::after {border-color:currentColor !important}
+    .sem-root .sem-card a {color:inherit !important}
+    .sem-root .sem-card .failure, .sem-root .info-block.error {color:var(--sem-danger) !important}
+    .sem-root .sem-card .extension_icon svg {overflow:visible !important}
+    .popup.sem-dialog {
+        --sem-glass: color-mix(in srgb,var(--sem-tint) var(--sem-glass-opacity),transparent) !important;
+        --sem-glass-strong: color-mix(in srgb,var(--sem-tint) var(--sem-glass-strong-opacity),transparent) !important;
+        --sem-line: color-mix(in srgb,var(--sem-text) 12%,transparent) !important;
+        --sem-wash: color-mix(in srgb,var(--sem-text) 5%,transparent) !important;
+        --sem-highlight: color-mix(in srgb,var(--sem-accent) 15%,transparent) !important;
+        --sem-size: calc(14.24px * var(--sem-font-scale)) !important;
+        --sem-sub: calc(12.32px * var(--sem-font-scale)) !important;
+        --sem-pad: clamp(14px,2.1vw,28px) !important;
+        --sem-max-w:calc(100vw - 26px) !important;
+        --sem-max-h:calc(100dvh - 28px) !important;
+        width:min(1440px,var(--sem-max-w)) !important;
+        height:min(890px,var(--sem-max-h)) !important;
+        max-width:none !important;
+        max-height:none !important;
+        padding:0 !important;
+        overflow:hidden !important;
+        text-align:start !important;
+        color:var(--sem-text) !important;
+        border:1px solid var(--sem-border) !important;
+        border-radius:24px !important;
+        background:radial-gradient(ellipse at 100% 0,var(--sem-secondary),transparent 65%),
+            var(--sem-glass) !important;
+        box-shadow:0 28px 90px #07061566,inset 0 1px #ffffff18 !important;
+        -webkit-backdrop-filter:blur(22px) !important;
+        backdrop-filter:blur(22px) !important;
+    }
+    .popup.sem-dialog::backdrop {background:#08091080 !important}
+    .popup.sem-dialog .popup-body {height:100% !important; max-height:100% !important; min-height:0 !important; padding:0 !important}
+    .popup.sem-dialog .popup-button-close {top:3px !important; right:3px !important; z-index:9 !important}
+    .popup.sem-dialog .popup-content {
+        margin:0 !important; padding:0 !important; overflow:hidden !important; min-height:0 !important; flex:1 !important;
+        scrollbar-width:thin !important; scrollbar-color:var(--sem-line) transparent !important; scroll-padding-top:145px !important;
+    }
+    .popup.sem-dialog .popup-controls {
+        margin:0 !important; min-height:0 !important; padding:7px var(--sem-pad) !important; border-top:1px solid var(--sem-line) !important;
+        background:var(--sem-wash) !important;
+    }
+    .popup.sem-dialog .popup-controls .menu_button {margin:0 !important; color:var(--sem-text) !important; border-radius:12px !important}
+    .sem-root, .sem-root *, .sem-profile-overlay * {box-sizing:border-box !important}
+    .popup.sem-dialog > .popup-body {container:sem-frame / size !important}
+    .sem-root .sem-library {container:sem-cards / inline-size !important}
+    .sem-root {
+        display:grid !important; grid-template-columns:260px minmax(0,1fr) !important; position:relative !important; gap:0 !important; height:100% !important; width:100% !important;
+        min-height:0 !important; min-width:0 !important; padding:0 !important; margin:0 !important; text-align:start !important; overflow:hidden !important;
+        font:400 var(--sem-size)/1.4 var(--sem-family) !important; color:var(--sem-text) !important;
+    }
 
-.popup.sem-dialog .popup-controls {
-    position: relative;
-    z-index: 3;
-    min-height: 58px;
-    margin: 0;
-    padding: 10px 18px 12px;
-    border-top: 1px solid var(--sem-border);
-    background: color-mix(in srgb, var(--sem-glass-strong) 86%, transparent);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-}
+    .sem-root button, .sem-root input {font:inherit !important}
+    .sem-root :is(button,input,a):focus-visible, .sem-profile-modal :focus-visible {
+        outline:2px solid var(--sem-accent) !important; outline-offset:-2px !important;
+    }
+    .sem-root :is(.sem-button,.sem-native-action,.sem-filter,.sem-section-toggle),
+    .sem-card .extension_actions .menu_button {
+        display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:8px !important;
+        width:auto !important; min-width:0 !important; max-width:100% !important; min-height:38px !important; height:auto !important;
+        padding:7px 13px !important; margin:0 !important; border:1px solid var(--sem-line) !important; border-radius:11px !important;
+        color:var(--sem-text) !important; font-size:var(--sem-size) !important; font-weight:550 !important; line-height:1.3 !important;
+        background:var(--sem-wash) !important; text-shadow:none !important; box-shadow:none !important; cursor:pointer !important;
+        touch-action:manipulation !important; white-space:normal !important; overflow-wrap:anywhere !important; transition:background .12s !important;
+    }
+    .sem-root button:disabled {opacity:.4 !important; cursor:default !important}
+    .sem-root :is(.sem-button,.sem-native-action,.sem-filter,.sem-section-toggle,.menu_button):not(:disabled):hover {
+        background:var(--sem-highlight) !important; color:var(--sem-text) !important;
+    }
 
-/* Independent manager schemes deliberately win over custom SillyTavern themes.
- * Native mode has no data-sem-independent attribute and keeps normal inheritance. */
-.popup.sem-dialog[data-sem-independent="true"] {
-    color-scheme: dark;
-    color: var(--sem-text) !important;
-    border-color: var(--sem-border) !important;
-    background:
-        radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--sem-accent) 22%, transparent), transparent 38%),
-        radial-gradient(circle at 88% 12%, var(--sem-secondary), transparent 32%),
-        var(--sem-glass) !important;
-    text-shadow: none !important;
-}
+    .sem-library,.sem-sidebar {
+        min-height:0 !important; min-width:0 !important; overflow-y:auto !important; scrollbar-width:thin !important;
+        scrollbar-color:var(--sem-line) transparent !important; overscroll-behavior:contain !important;
+    }
+    .sem-library {padding:0 var(--sem-pad) 24px !important; scroll-padding-top:150px !important}
+    .sem-sidebar {
+        display:flex !important; flex-direction:column !important; padding:0 16px !important; gap:4px !important;
+        background:linear-gradient(180deg,var(--sem-highlight),transparent 42%),#06132252 !important;
+        border-right:1px solid var(--sem-line) !important;
+    }
+    .sem-brand,.sem-filter-options,.sem-profile-actions,.sem-hero,.sem-command-bar,.sem-search,
+    .sem-selection-bar,.sem-views {display:flex !important; align-items:center !important; gap:10px !important; min-width:0 !important}
+    .sem-brand {padding:22px 9px 13px !important; font-size:calc(20.8px + var(--sem-font-adjust)) !important; font-weight:650 !important; letter-spacing:-.03em !important}
+    .sem-star {display:flex !important; width:32px !important; color:var(--sem-accent) !important}
+    .sem-star svg {width:100% !important; filter:drop-shadow(0 0 8px var(--sem-accent)) !important}
+    .sem-landscape {
+        pointer-events:none !important; margin:auto -16px 0 !important; position:relative !important; flex:0 1 295px !important;
+        min-height:0 !important; overflow:hidden !important;
+    }
+    .sem-landscape svg {
+        display:block !important; position:absolute !important; bottom:0 !important; width:100% !important; height:100% !important;
+        background:radial-gradient(ellipse at 61% 41%,#80eddb40,transparent 40%),
+            linear-gradient(165deg,transparent 5%,#38638655 37%,#59b6bb88 52%,transparent 65%) !important;
+        mask-image:linear-gradient(transparent,#000 22%) !important;
+    }
+    .sem-sidebar > :not(.sem-landscape) {flex:none !important}
+    .sem-caption {
+        display:block !important; padding:12px 13px 5px !important; color:var(--sem-muted) !important; text-transform:uppercase !important;
+        letter-spacing:.13em !important; font-weight:650 !important; font-size:calc(10.88px + var(--sem-font-adjust)) !important;
+    }
+    .sem-sidebar .sem-caption:nth-of-type(2) {border-top:1px solid var(--sem-line) !important; margin-top:10px !important}
+    .sem-filter-options,.sem-profile-actions {flex-direction:column !important; gap:4px !important}
+    .sem-root .sem-sidebar :is(.sem-filter,.sem-button) {
+        justify-content:flex-start !important; width:100% !important; min-height:39px !important; padding:8px 12px !important; gap:11px !important;
+        background:none !important; border:none !important; color:var(--sem-muted) !important; text-align:start !important; font-weight:500 !important;
+    }
+    .sem-sidebar :is(.sem-filter,.sem-button) i {width:18px !important; font-size:16px !important; text-align:center !important}
+    .sem-root .sem-sidebar :is(.sem-filter,.sem-button).is-active {background:var(--sem-highlight) !important; color:var(--sem-accent) !important; font-weight:650 !important}
+    .sem-count,.sem-section-count {
+        font-size:var(--sem-sub) !important; font-weight:600 !important; color:var(--sem-muted) !important; font-variant-numeric:tabular-nums !important;
+    }
+    .sem-count {margin-left:auto !important}
+    .is-active .sem-count {color:inherit !important}
+    .sem-filter[data-filter=updates] .sem-count:not(:empty) {color:var(--sem-warning) !important}
+    .sem-tools {
+        position:sticky !important; top:0 !important; z-index:6 !important; margin:0 calc(-1 * var(--sem-pad)) !important;
+        padding:24px var(--sem-pad) 12px !important; background:var(--sem-glass-strong) !important;
+        backdrop-filter:blur(16px) !important; -webkit-backdrop-filter:blur(16px) !important;
+    }
+    .sem-hero {margin-bottom:18px !important}
+    .sem-hero h2 {
+        margin:0 auto 0 0 !important; font-size:calc(27.2px + var(--sem-font-adjust)) !important;
+        line-height:1.15 !important; font-weight:650 !important; letter-spacing:-.035em !important; color:var(--sem-text) !important; text-align:start !important;
+    }
+    .sem-views {gap:0 !important; border-radius:11px !important; background:#06101e4d !important; padding:3px !important}
+    .sem-root .sem-views button {
+        background:none !important; border:none !important; border-radius:8px !important; width:36px !important; min-height:32px !important;
+        color:var(--sem-muted) !important; font-size:16px !important; padding:0 !important;
+    }
+    .sem-root .sem-views button[aria-pressed=true] {background:var(--sem-highlight) !important; color:var(--sem-accent) !important}
+    .sem-views button span {display:none !important}
+    .sem-root :is(.sem-appearance-close,.sem-details,.sem-more,.sem-clear) {flex:none !important; width:38px !important; padding:0 !important; font-size:16px !important}
+    .sem-root .sem-button.is-enable,.sem-root .sem-quick-select.is-active {color:var(--sem-accent) !important; background:var(--sem-highlight) !important}
+    .sem-command-bar {flex-wrap:wrap !important}
+    .sem-search {
+        position:relative !important; flex:1 1 0 !important; height:42px !important; padding:0 6px 0 14px !important; gap:10px !important;
+        background:#05041226 !important; border:1px solid var(--sem-line) !important; border-radius:12px !important; color:var(--sem-muted) !important;
+    }
+    .sem-search:focus-within {border-color:var(--sem-accent) !important}
+    .sem-root input.sem-search-input {
+        flex:1 !important; min-width:0 !important; width:0 !important; height:100% !important; margin:0 !important; padding:0 !important; font-size:var(--sem-size) !important;
+        background:none !important; color:var(--sem-text) !important; outline:none !important;
+        box-shadow:none !important; border:0 !important;
+    }
+    .sem-search-input::-webkit-search-cancel-button {display:none !important}
+    .sem-root input.sem-search-input::placeholder {color:var(--sem-muted) !important}
+    .sem-results {font-size:var(--sem-sub) !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important}
+    .sem-root .sem-clear {width:30px !important; min-height:30px !important; border:0 !important; background:none !important}
+    .sem-root .sem-native-toolbar {
+        display:none !important; flex-basis:100% !important; width:100% !important; align-items:stretch !important; gap:8px !important; margin:0 !important; padding:0 !important;
+    }
+    .sem-sidebar.is-open .sem-native-toolbar {display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:4px !important; flex-basis:auto !important}
+    .sem-sidebar .sem-native-action {justify-content:flex-start !important; text-align:left !important; font-size:var(--sem-sub) !important}
+    .sem-native-toolbar .expander {display:none !important}
+    .sem-root .sem-more[aria-expanded=true] {background:var(--sem-highlight) !important}
+    .sem-root .sem-sidebar .sem-more {font-size:var(--sem-size) !important}
+    .sem-selection-bar {flex-wrap:wrap !important; gap:6px !important; padding:10px 0 0 !important; margin-top:10px !important; border-top:1px solid var(--sem-line) !important}
+    .sem-selection-count {margin-right:auto !important; white-space:nowrap !important}
+    .sem-small-count {display:none !important}
+    .sem-selection-progress {color:var(--sem-muted) !important}
+    .sem-selection-progress:empty {display:none !important}
+    .sem-root .sem-button.is-danger, .sem-card .extension_actions .btn_delete {color:var(--sem-danger) !important}
+    .sem-root .sem-section-toggle {
+        display:flex !important; justify-content:flex-start !important; width:100% !important; min-height:44px !important; border:0 !important;
+        padding:8px 6px !important; background:none !important; color:var(--sem-text) !important; text-align:start !important;
+    }
+    .sem-section-icon {width:20px !important; color:var(--sem-accent) !important; text-align:center !important}
+    .sem-section-title {font-size:calc(var(--sem-size) + 1px) !important; font-weight:650 !important}
+    .sem-section-chevron {margin-left:auto !important; margin-right:4px !important; font-size:12px !important; color:var(--sem-muted) !important}
+    .sem-section-toggle[aria-expanded=false] .sem-section-chevron {transform:rotate(-90deg) !important}
+    .sem-section-toggle[aria-expanded=false] {color:var(--sem-muted) !important}
+    .sem-section-count {padding:2px 7px !important; background:var(--sem-wash) !important; border-radius:7px !important}
+    .sem-section:not([hidden]) + .sem-section:has(> .sem-section-toggle:not([hidden])) {border-top:1px solid var(--sem-line) !important}
+    .sem-section-toggle:not([hidden]) + .sem-section-native-container {margin-bottom:10px !important}
+    .sem-section:has(> .sem-section-toggle[hidden]) {padding-top:12px !important}
+    .sem-root .sem-menu,.sem-shade {display:none !important}
+    .sem-root .sem-sidebar .sem-install,.sem-root .sem-install-submit {
+        background:var(--sem-accent) !important; color:var(--sem-tint) !important; justify-content:center !important;
+        font-weight:650 !important; min-height:42px !important;
+    }
+    .sem-root .sem-installer {
+        width:min(460px,94vw) !important; max-height:90dvh !important; margin:auto !important; padding:22px !important;
+        background:var(--sem-tint) !important; color:var(--sem-text) !important; border:1px solid var(--sem-line) !important;
+        border-radius:20px !important; box-shadow:0 12px 60px #0006 !important; text-align:left !important;
+    }
+    .sem-installer::backdrop {background:#04091699 !important}
+    .sem-root .sem-install-scope {
+        display:grid !important; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) !important; gap:6px !important;
+        margin:14px 0 0 !important; padding:0 !important; border:0 !important; min-width:0 !important;
+    }
+    .sem-root .sem-install-scope legend {font-weight:550 !important; margin-bottom:7px !important; padding:0 !important}
+    .sem-root .sem-install-scope label {
+        display:flex !important; align-items:center !important; justify-content:center !important; gap:7px !important;
+        background:var(--sem-wash) !important; border:1px solid var(--sem-line) !important; border-radius:11px !important;
+        cursor:pointer !important; font-size:var(--sem-size) !important; text-align:center !important;
+        padding:7px !important; margin:0 !important; min-height:44px !important; overflow-wrap:anywhere !important;
+    }
+    .sem-root .sem-install-scope label:has(:checked) {
+        background:var(--sem-highlight) !important; color:var(--sem-accent) !important; border-color:currentColor !important;
+    }
+    .sem-root .sem-install-scope label:has(:focus-visible) {outline:2px solid var(--sem-accent) !important; outline-offset:2px !important}
+    .sem-root .sem-install-scope input {
+        flex:none !important; appearance:auto !important; width:15px !important; height:15px !important;
+        margin:0 !important; accent-color:var(--sem-accent) !important; cursor:pointer !important;
+    }
+    @media (max-width:480px) {
+        .sem-root .sem-installer {padding:15px !important}
+        .sem-root .sem-install-actions .sem-button {flex:auto !important; padding-inline:7px !important; min-height:44px !important}
+    }
+    .sem-installer h3 {margin:0 0 16px !important; font-size:19.2px !important; color:inherit !important}
+    .sem-installer label {display:block !important; margin-top:12px !important; font-weight:550 !important}
+    .sem-root .sem-installer :is(.sem-url,.sem-branch) {
+        display:block !important; min-width:0 !important; width:100% !important; margin:6px 0 !important; border-radius:10px !important; height:44px !important;
+        background:var(--sem-wash) !important; border:1px solid var(--sem-line) !important; padding:0 10px !important; color:var(--sem-text) !important;
+    }
+    .sem-installer p {color:var(--sem-muted) !important; font-size:var(--sem-sub) !important; margin:14px 0 !important}
+    .sem-install-status {color:var(--sem-accent) !important; overflow-wrap:anywhere !important; font-size:var(--sem-sub) !important}
+    .sem-install-actions {display:flex !important; flex-wrap:wrap !important; justify-content:flex-end !important; gap:8px !important; margin-top:16px !important}
+    .sem-root .sem-section-native-container {
+        display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:14px !important;
+        min-width:0 !important; padding:0 !important; margin:0 !important;
+    }
+    .sem-section-native-container > :not(.sem-card) {grid-column:1/-1 !important}
+    .sem-root .sem-card.extension_block {
+        display:grid !important; position:relative !important; min-width:0 !important; width:auto !important; min-height:175px !important;
+        grid-template-columns:44px minmax(0,1fr) 40px 42px !important; grid-template-rows:auto 1fr auto !important;
+        align-items:center !important; gap:10px 0 !important; padding:16px 17px 9px !important; margin:0 !important;
+        background:linear-gradient(135deg,var(--sem-wash),transparent 90%),var(--sem-wash) !important;
+        border:1px solid var(--sem-line) !important; border-radius:18px !important; box-shadow:inset 0 1px #ffffff06 !important;
+        text-align:start !important; overflow:visible !important; contain:layout style !important;
+    }
+    .sem-root .sem-card.extension_block:hover {border-color:color-mix(in srgb,var(--sem-accent) 46%,transparent) !important}
+    .sem-root .sem-card .extension_icon {
+        grid-area:1/1 !important; position:relative !important; display:grid !important; place-items:center !important; border-radius:13px !important;
+        width:42px !important; height:42px !important; color:var(--sem-icon,var(--sem-accent)) !important; font-size:18px !important;
+        background:color-mix(in srgb,currentColor 14%,transparent) !important;
+    }
+    .sem-card .extension_icon svg {
+        display:block !important; width:24px !important; height:24px !important; stroke:currentColor !important; stroke-width:1.75 !important;
+        stroke-linejoin:round !important; stroke-linecap:round !important; fill:none !important;
+    }
+    .sem-card .extension_icon:has(svg) i {display:none !important}
+    .sem-root .sem-card .extension_icon:has(svg) .fa-server {
+        display:block !important; position:absolute !important; bottom:-3px !important; right:-3px !important; background-color:var(--sem-tint) !important;
+        color:var(--sem-muted) !important; padding:3px !important; border-radius:5px !important; font-size:9px !important;
+    }
+    .sem-root .sem-card .extension_text_block {display:block !important; grid-area:2/1/3/-1 !important; min-width:0 !important; width:auto !important; align-self:start !important}
+    .sem-card .extension_text_block a {display:block !important; color:inherit !important; text-decoration:none !important}
+    .sem-card .extension_text_block :is(.extension_enabled,.extension_disabled,.extension_missing) {
+        display:flex !important; flex-wrap:wrap !important; gap:4px 8px !important; align-items:center !important; opacity:1 !important;
+    }
+    .sem-root .sem-card .extension_name {
+        display:block !important; min-width:0 !important; width:100% !important; overflow-wrap:anywhere !important; white-space:normal !important;
+        color:var(--sem-text) !important; font-size:calc(var(--sem-size) + 1.5px) !important; line-height:1.32 !important; font-weight:630 !important;
+    }
+    .sem-card a[href]:hover .extension_name {text-decoration:underline !important}
+    .sem-root .sem-card :is(.extension_author,.extension_version,.extension_modules) {
+        color:var(--sem-muted) !important; font-size:var(--sem-sub) !important; overflow-wrap:anywhere !important; word-break:normal !important;
+    }
+    .sem-card .extension_version:not(:empty)::before {content:'·  v' !important}
+    .sem-card .sem-status {
+        grid-area:3/1/4/4 !important; display:flex !important; align-items:center !important; gap:7px !important;
+        font-size:var(--sem-sub) !important; font-weight:550 !important; color:var(--sem-muted) !important;
+    }
+    .sem-status::before {content:'' !important; width:7px !important; height:7px !important; border-radius:50% !important; background:currentColor !important}
+    .sem-card .sem-status.is-enabled {color:var(--sem-positive) !important}
+    .sem-card .sem-status.is-missing {color:var(--sem-warning) !important}
+    .sem-card .extension_toggle {grid-area:3/4 !important; display:grid !important; place-items:center !important; width:100% !important; min-height:40px !important}
+    .sem-card .extension_toggle input[type=checkbox] {
+        display:block !important; position:relative !important; appearance:none !important; -webkit-appearance:none !important; padding:0 !important; margin:0 !important;
+        width:40px !important; min-width:40px !important; height:23px !important; border:1px solid var(--sem-line) !important; border-radius:20px !important;
+        background:color-mix(in srgb,var(--sem-muted) 24%,transparent) !important; box-shadow:none !important; cursor:pointer !important;
+    }
+    .sem-card .extension_toggle input[type=checkbox]::before {
+        content:'' !important; position:absolute !important; left:3px !important; top:3px !important; width:15px !important; height:15px !important;
+        border-radius:50% !important; background:var(--sem-text) !important; transition:transform .15s !important;
+    }
+    .sem-card .extension_toggle input[type=checkbox]:checked {background:var(--sem-accent) !important}
+    .sem-card .extension_toggle input[type=checkbox]:checked::before {transform:translateX(17px) !important; background:var(--sem-tint) !important}
+    .sem-card .extension_toggle input[type=checkbox]:disabled {opacity:.4 !important; cursor:not-allowed !important}
+    .sem-card .extension_toggle input[type=checkbox]::after {content:'' !important; position:absolute !important; inset:-10px -2px !important}
+    .sem-root .sem-details {grid-area:1/4 !important; color:var(--sem-muted) !important; border:none !important; background:none !important; justify-self:end !important}
+    .sem-root .sem-expanded .sem-details {color:var(--sem-accent) !important; background:var(--sem-highlight) !important}
+    .sem-root .sem-card .extension_actions {display:contents !important}
 
-.popup.sem-dialog[data-sem-independent="true"] .popup-controls {
-    color: var(--sem-text) !important;
-    border-color: var(--sem-border) !important;
-    background: color-mix(in srgb, var(--sem-glass-strong) 92%, transparent) !important;
-}
+    .sem-card .extension_actions .menu_button {font-size:var(--sem-sub) !important; padding:7px 10px !important; min-height:36px !important}
+    .sem-card .extension_actions .btn_update {
+        color:var(--sem-warning) !important; grid-area:1/2/2/4 !important; justify-self:end !important;
+        background:color-mix(in srgb,var(--sem-warning) 10%,transparent) !important; border:none !important;
+    }
+    .sem-card .extension_actions .menu_button[title]::after {content:attr(title) !important}
+    .sem-root .sem-expanded .extension_actions {
+        display:grid !important; grid-template-columns:1fr !important; position:absolute !important; z-index:2 !important;
+        inset:60px 10px auto !important; padding:5px !important; margin:0 !important; border-radius:13px !important; gap:1px !important;
+        background:var(--sem-tint) !important; border:1px solid var(--sem-line) !important; box-shadow:0 10px 28px #0005 !important;
+    }
+    .sem-root .sem-expanded.extension_block {z-index:3 !important; contain:none !important}
+    .sem-root .sem-expanded .extension_actions .menu_button {
+        grid-area:auto !important; width:100% !important; justify-content:flex-start !important; background:none !important; border:none !important;
+    }
+    .sem-root .sem-expanded .extension_actions .menu_button:hover {background:var(--sem-highlight) !important}
+    .sem-root .sem-select-wrap {display:none !important}
 
-.popup.sem-dialog[data-sem-independent="true"] .popup-controls .menu_button,
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-native-action,
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-button,
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-filter,
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-theme-swatch,
-.popup.sem-dialog[data-sem-independent="true"] .sem-card .extension_actions .menu_button {
-    color: var(--sem-text) !important;
-    border-color: var(--sem-border) !important;
-    background: var(--sem-surface) !important;
-    filter: none !important;
-    text-shadow: none !important;
-}
+    .sem-root.is-selection-mode .sem-card, .sem-root.is-selection-mode .sem-card a {cursor:pointer !important; user-select:none !important}
+    .sem-root.is-selection-mode .sem-card:has(.sem-select:checked) {background:var(--sem-highlight) !important; border-color:var(--sem-accent) !important}
+    .sem-root.is-selection-mode .sem-select-wrap {
+        position:relative !important; display:grid !important; grid-area:1/4 !important; width:100% !important; height:100% !important; place-items:center !important; cursor:pointer !important;
+    }
+    .sem-select-wrap.is-protected {opacity:.35 !important}
+    .sem-select {position:absolute !important; width:1px !important; height:1px !important; opacity:0 !important}
+    .sem-select-visual {width:21px !important; height:21px !important; border:1px solid var(--sem-muted) !important; border-radius:50% !important}
+    .sem-select:checked + .sem-select-visual {background:var(--sem-accent) !important; border-color:transparent !important}
+    .sem-select:checked + .sem-select-visual::after {
+        content:'' !important; display:block !important; width:5px !important; height:10px !important; border:solid var(--sem-tint) !important;
+        border-width:0 2px 2px 0 !important; transform:rotate(45deg) !important; margin:3px auto !important;
+    }
+    .sem-select:focus-visible + .sem-select-visual {outline:2px solid var(--sem-accent) !important; outline-offset:3px !important}
+    .sem-root .sem-delete-failed {border-color:var(--sem-danger) !important}
+    .sem-empty {display:grid !important; gap:16px !important; justify-items:center !important; padding:36px 0 !important; color:var(--sem-muted) !important}
+    .sem-modules {padding:15px 4px !important; color:var(--sem-muted) !important; font-size:var(--sem-sub) !important}
+    .sem-modules h3, .sem-modules p {display:inline !important; color:inherit !important; font:inherit !important}
+    .sem-modules h3 {margin-right:8px !important}
 
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-search-input {
-    color: var(--sem-text) !important;
-    border-color: var(--sem-border) !important;
-    background: color-mix(in srgb, var(--sem-tint) 82%, rgba(0, 0, 0, 0.25)) !important;
-    filter: none !important;
-    text-shadow: none !important;
-}
+    .sem-root.sem-list .sem-section-native-container {grid-template-columns:1fr !important; gap:0 !important}
+    .sem-root.sem-list .sem-card.extension_block {
+        min-height:69px !important; padding:12px 4px !important; background:none !important; border-radius:0 !important; box-shadow:none !important;
+        border-width:0 0 1px !important; align-items:center !important;
+        grid-template-columns:48px minmax(0,1fr) 114px 100px 46px 42px !important;
+        grid-template-rows:auto !important; gap:9px !important;
+    }
+    .sem-root.sem-list .sem-card .extension_text_block {grid-area:1/2 !important; align-self:center !important}
+    .sem-root.sem-list .sem-card .sem-status {grid-area:1/4 !important}
+    .sem-root.sem-list .sem-card .extension_toggle {grid-area:1/5 !important}
+    .sem-root.sem-list .sem-card :is(.sem-details,.sem-select-wrap) {grid-area:1/6 !important}
+    .sem-list .sem-card:not(.sem-expanded) .extension_actions .btn_update {grid-area:1/3 !important}
+    .sem-root.sem-list .sem-expanded .extension_actions {inset:54px 0 auto auto !important; width:min(220px,100%) !important}
+    .sem-root.sem-list.is-selection-mode .sem-card .extension_text_block {grid-column:2/4 !important}
+    .sem-root.sem-list.is-selection-mode .sem-card:has(.sem-select:checked) {background:var(--sem-highlight) !important}
+    /* Skip layout and painting for offscreen tiles in long libraries. */
+    .sem-root .sem-card:not(.sem-expanded) {
+        content-visibility:auto !important;
+        contain-intrinsic-block-size:auto 155px !important;
+    }
+    .sem-root.sem-list .sem-card:not(.sem-expanded) {contain-intrinsic-block-size:auto 48px !important}
+    .sem-library:has(.sem-expanded) {padding-bottom:210px !important}
+    /* These dialogs stay out of the library grid, including during window resizing. */
+    .sem-root :is(.sem-appearance-panel,.sem-export):not([open]) {display:none !important}
+    .sem-root :is(.sem-appearance-panel,.sem-export)[open] {
+        position:fixed !important; inset:0 !important; margin:auto !important; box-sizing:border-box !important; width:min(402px,calc(100vw - 24px)) !important;
+        max-width:none !important; max-height:calc(100dvh - 24px) !important; overflow:auto !important; overscroll-behavior:contain !important;
+        font:400 14px/1.4 var(--sem-family) !important; text-align:start !important; color:var(--sem-text) !important;
+        border:1px solid var(--sem-border) !important; border-radius:21px !important; padding:0 !important;
+        background:linear-gradient(145deg,var(--sem-highlight),transparent 40%),var(--sem-tint) !important;
+        box-shadow:0 20px 70px #02060e80,inset 0 1px #ffffff12 !important;
+    }
+    .sem-root :is(.sem-appearance-panel,.sem-export)::backdrop {
+        background:#030813a1 !important; backdrop-filter:none !important;
+    }
+    .sem-root .sem-appearance-panel[open] {
+        display:flex !important; flex-direction:column !important; overflow:hidden !important;
+    }
+    .sem-appearance-header,.sem-appearance-footer {
+        display:flex !important; flex:none !important; align-items:center !important; justify-content:space-between !important;
+        margin:0 !important; padding:14px 18px !important; gap:10px !important;
+    }
+    .sem-appearance-header {border-bottom:1px solid var(--sem-line) !important}
+    .sem-appearance-header strong {font-size:19px !important; line-height:1.2 !important}
+    .sem-appearance-footer {border-top:1px solid var(--sem-line) !important}
+    .sem-root .sem-appearance-reset {width:100% !important; min-height:40px !important}
+    .sem-appearance-body {
+        flex:auto !important; min-height:0 !important; padding:14px 18px !important; overflow:auto !important;
+        overscroll-behavior:contain !important; scrollbar-width:thin !important; scrollbar-color:var(--sem-line) transparent !important;
+    }
+    .sem-appearance-panel .sem-glass-control {position:relative !important}
+    .sem-glass-control .sem-appearance-control-copy {padding-right:66px !important; min-height:42px !important}
+    .sem-appearance-sample {
+        position:absolute !important; right:0 !important; top:10px !important; width:56px !important; height:40px !important;
+        overflow:hidden !important; border-radius:10px !important; pointer-events:none !important;
+        background:linear-gradient(120deg,var(--sem-accent) 50%,var(--sem-muted) 50%) !important;
+        border:1px solid var(--sem-line) !important;
+    }
+    .sem-appearance-sample span {
+        display:grid !important; place-items:center !important; height:100% !important;
+        font-size:calc(18px * var(--sem-font-scale)) !important; font-weight:650 !important; background:var(--sem-glass) !important;
+    }
+    .sem-font-control .sem-appearance-control-copy strong {
+        font-size:var(--sem-size) !important; line-height:23px !important;
+    }
+    .sem-size-control {display:none !important}
+    .sem-sizes {display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important; gap:5px !important; margin-top:9px !important}
+    .sem-root .sem-sizes .sem-button {padding:6px 1px !important; min-height:37px !important; font-size:13px !important}
+    .sem-root .sem-sizes .sem-button[aria-pressed=true] {
+        color:var(--sem-tint) !important; background:var(--sem-accent) !important; font-weight:700 !important;
+    }
+    .sem-appearance-panel .sem-theme-grid {grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:6px !important}
+    .sem-appearance-panel .sem-theme-swatch {min-height:62px !important; font-size:12px !important; padding:5px !important; text-align:center !important}
+    .sem-appearance-panel .sem-theme-preview {min-height:30px !important; padding:5px !important}
+    .sem-appearance-panel .sem-appearance-control {display:flex !important; flex-direction:column !important; gap:5px !important; align-items:stretch !important}
+    .sem-appearance-panel .sem-color-control {flex-direction:row !important; align-items:center !important}
+    .sem-appearance-panel .sem-range-wrap {width:100% !important; grid-template-columns:minmax(0,1fr) 44px !important}
+    .sem-appearance-panel .sem-range {min-width:0 !important; margin:0 !important; height:26px !important; cursor:pointer !important}
+    .sem-root .sem-export[open] {padding:24px !important; text-align:center !important}
+    .sem-export-icon {
+        display:grid !important; place-items:center !important; width:50px !important; height:50px !important; margin:0 auto 13px !important;
+        background:var(--sem-highlight) !important; color:var(--sem-accent) !important; border-radius:16px !important; font-size:23px !important;
+    }
+    .sem-export h3 {margin:0 0 6px !important; font-size:20px !important; letter-spacing:-.02em !important}
+    .sem-export-count {color:var(--sem-accent) !important; font-size:13px !important}
+    .sem-export p {margin:14px 0 20px !important; color:var(--sem-muted) !important; line-height:1.55 !important}
+    .sem-export-actions {display:flex !important; gap:9px !important}
+    .sem-root .sem-export-actions .sem-button {flex:1 !important; min-height:44px !important; font:600 14px var(--sem-family) !important}
+    .sem-root .sem-export-actions .sem-export-start {background:var(--sem-accent) !important; color:var(--sem-tint) !important}
+    .sem-export-progress {display:block !important; width:100% !important; height:9px !important; margin-bottom:18px !important; accent-color:var(--sem-accent) !important}
+    @media (min-width:901px) and (pointer:fine) {
+        .popup.sem-dialog:has(.sem-appearance-panel[open]) {
+            transform:translateX(var(--sem-preview-shift,0px)) scale(var(--sem-preview-scale,1)) !important;
+            transform-origin:center !important;
+        }
+        .popup.sem-dialog[data-sem-sized] {
+            width:calc(min(1440px,var(--sem-max-w) * .8) * var(--sem-scale)) !important;
+            height:clamp(min(360px,var(--sem-max-h)),calc(min(890px,var(--sem-max-h) * .8) * var(--sem-scale)),var(--sem-max-h)) !important;
+        }
+        .sem-root .sem-appearance-panel[open] {
+            left:var(--sem-panel-left,auto) !important; right:auto !important; margin:auto 0 !important;
+        }
+        .sem-root .sem-appearance-panel::backdrop {background:#03081326 !important}
+        .sem-size-control {display:block !important; margin-bottom:15px !important; padding-bottom:14px !important; border-bottom:1px solid var(--sem-line) !important}
+    }
+    @media (max-width:400px) {
+        .sem-appearance-panel .sem-theme-grid {grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+        .sem-appearance-body,.sem-appearance-header,.sem-appearance-footer {padding:10px 12px !important}
+        .sem-root .sem-export[open] {padding:18px !important}
+    }
+    @media (max-height:430px) {
+        .sem-appearance-header,.sem-appearance-footer {padding-block:6px !important}
+        .sem-appearance-header small {display:none !important}
+    }
 
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-search-input::placeholder {
-    color: var(--sem-muted) !important;
-    opacity: 1 !important;
-}
+    .sem-appearance-copy,
+    .sem-appearance-control-copy,
+    .sem-appearance-group-copy {
+        display: flex !important;
+        min-width: 0 !important;
+        flex: 1 !important;
+        flex-direction: column !important;
+        gap: 3px !important;
+    }
 
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-section,
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-appearance-panel,
-.popup.sem-dialog[data-sem-independent="true"] .sem-profile-modal {
-    color: var(--sem-text) !important;
-    border-color: var(--sem-border) !important;
-    background-color: var(--sem-glass-strong) !important;
-    text-shadow: none !important;
-}
-
-.popup.sem-dialog[data-sem-independent="true"] .sem-section-native-container .extension_block.sem-card {
-    color: var(--sem-text) !important;
-    border-color: var(--sem-border) !important;
-    background:
-        linear-gradient(110deg, rgba(255, 255, 255, 0.045), transparent 45%),
-        var(--sem-surface) !important;
-    filter: none !important;
-    text-shadow: none !important;
-}
-
-.popup.sem-dialog[data-sem-independent="true"] :is(
-    .sem-brand-copy h2,
-    .sem-metric strong,
-    .sem-section-title,
-    .sem-card .extension_name,
-    .sem-selection-count,
-    .sem-profile-row-copy strong,
     .sem-appearance-copy strong,
     .sem-appearance-control-copy strong,
-    .sem-appearance-label,
-    .sem-modules h3
-) {
-    color: var(--sem-text) !important;
-    text-shadow: none !important;
-}
+    .sem-appearance-label {
+        font-weight: 700 !important;
+    }
 
-.popup.sem-dialog[data-sem-independent="true"] :is(
-    .sem-brand-copy p,
-    .sem-metric small,
-    .sem-section-hint,
-    .sem-card .extension_author,
-    .sem-card .extension_version,
-    .sem-card .extension_modules,
     .sem-appearance-copy small,
     .sem-appearance-control-copy small,
-    .sem-appearance-group-copy small,
-    .sem-selection-progress,
-    .sem-profile-row-copy small
-) {
-    color: var(--sem-muted) !important;
-    text-shadow: none !important;
-}
-
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-filter.is-active,
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-settings-button.is-active {
-    color: color-mix(in srgb, var(--sem-accent) 68%, var(--sem-text)) !important;
-    border-color: color-mix(in srgb, var(--sem-accent) 58%, var(--sem-border)) !important;
-    background: color-mix(in srgb, var(--sem-accent) 18%, var(--sem-surface)) !important;
-}
-
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-button.is-enable,
-.popup.sem-dialog[data-sem-independent="true"] .sem-status.is-enabled {
-    color: var(--sem-positive) !important;
-}
-
-.popup.sem-dialog[data-sem-independent="true"] .sem-root .sem-button.is-danger,
-.popup.sem-dialog[data-sem-independent="true"] .sem-card .extension_actions .btn_delete:hover {
-    color: var(--sem-danger) !important;
-    border-color: color-mix(in srgb, var(--sem-danger) 46%, var(--sem-border)) !important;
-}
-
-.popup.sem-dialog[data-sem-independent="true"] .sem-card .extension_actions .btn_update:not(.displayNone),
-.popup.sem-dialog[data-sem-independent="true"] .sem-status.is-missing {
-    color: var(--sem-warning) !important;
-}
-
-.popup.sem-dialog[data-sem-independent="true"] .sem-status.is-disabled {
-    color: var(--sem-muted) !important;
-}
-
-.popup.sem-dialog[data-sem-independent="true"] .sem-card .extension_toggle input[type="checkbox"] {
-    border-color: color-mix(in srgb, var(--sem-muted) 56%, transparent) !important;
-    background: color-mix(in srgb, var(--sem-tint) 82%, rgba(0, 0, 0, 0.3)) !important;
-}
-
-.popup.sem-dialog[data-sem-independent="true"] .sem-card .extension_toggle input[type="checkbox"]:checked {
-    border-color: color-mix(in srgb, var(--sem-positive) 70%, transparent) !important;
-    background: color-mix(in srgb, var(--sem-positive) 42%, rgba(0, 0, 0, 0.24)) !important;
-}
-
-.sem-root {
-    min-height: 100%;
-    padding: 22px;
-    color: var(--sem-text);
-}
-
-.sem-root,
-.sem-root * {
-    box-sizing: border-box;
-}
-
-.sem-root button,
-.sem-root input {
-    font: inherit;
-}
-
-.sem-hero {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 20px;
-}
-
-.sem-brand {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    gap: 14px;
-}
-
-.sem-brand-icon {
-    position: relative;
-    display: grid;
-    flex: 0 0 52px;
-    width: 52px;
-    height: 52px;
-    place-items: center;
-    overflow: hidden;
-    font-size: 21px;
-    color: color-mix(in srgb, var(--sem-accent) 72%, white);
-    border: 1px solid color-mix(in srgb, var(--sem-accent) 42%, transparent);
-    border-radius: 17px;
-    background:
-        linear-gradient(145deg, rgba(255, 255, 255, 0.13), transparent 50%),
-        color-mix(in srgb, var(--sem-accent) 18%, transparent);
-    box-shadow:
-        0 10px 28px color-mix(in srgb, var(--sem-accent) 18%, transparent),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-.sem-brand-icon::after {
-    content: '';
-    position: absolute;
-    inset: -60% 45% 20% -25%;
-    transform: rotate(22deg);
-    background: rgba(255, 255, 255, 0.12);
-    pointer-events: none;
-}
-
-.sem-brand-copy {
-    min-width: 0;
-}
-
-.sem-brand-copy h2 {
-    margin: 0;
-    font-size: calc(clamp(1.24rem, 2vw, 1.68rem) + var(--sem-font-adjust));
-    font-weight: 720;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-}
-
-.sem-title-row {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 9px;
-}
-
-.sem-root .sem-settings-button,
-.sem-root .sem-appearance-close {
-    display: grid;
-    flex: 0 0 34px;
-    width: 34px;
-    min-height: 34px;
-    padding: 0;
-    place-items: center;
-    border-radius: 11px;
-}
-
-.sem-root .sem-settings-button.is-active {
-    color: color-mix(in srgb, var(--sem-accent) 72%, white);
-    border-color: color-mix(in srgb, var(--sem-accent) 56%, transparent);
-    background: color-mix(in srgb, var(--sem-accent) 18%, transparent);
-}
-
-.sem-brand-copy p {
-    margin: 5px 0 0;
-    overflow: hidden;
-    color: var(--sem-muted);
-    font-size: calc(0.86rem + var(--sem-font-adjust));
-    line-height: 1.35;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sem-appearance-panel {
-    margin: -4px 0 18px;
-    padding: 15px;
-    font-size: calc(1rem + var(--sem-font-adjust));
-    border: 1px solid color-mix(in srgb, var(--sem-accent) 34%, var(--sem-border));
-    border-radius: 18px;
-    background:
-        linear-gradient(135deg, color-mix(in srgb, var(--sem-accent) 10%, transparent), transparent 52%),
-        color-mix(in srgb, var(--sem-glass-strong) 86%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(22px) saturate(130%);
-    -webkit-backdrop-filter: blur(22px) saturate(130%);
-}
-
-.sem-appearance-panel[hidden] {
-    display: none !important;
-}
-
-.sem-appearance-header,
-.sem-appearance-control,
-.sem-appearance-footer {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.sem-appearance-header {
-    justify-content: space-between;
-    margin-bottom: 14px;
-}
-
-.sem-appearance-copy,
-.sem-appearance-control-copy,
-.sem-appearance-group-copy {
-    display: flex;
-    min-width: 0;
-    flex: 1;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.sem-appearance-copy strong,
-.sem-appearance-control-copy strong,
-.sem-appearance-label {
-    font-weight: 700;
-}
-
-.sem-appearance-copy small,
-.sem-appearance-control-copy small,
-.sem-appearance-group-copy small {
-    color: var(--sem-muted);
-    line-height: 1.35;
-}
-
-.sem-appearance-group {
-    display: grid;
-    gap: 9px;
-    margin-bottom: 12px;
-}
-
-.sem-theme-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(92px, 1fr));
-    gap: 8px;
-}
-
-.sem-theme-swatch {
-    position: relative;
-    display: grid;
-    min-width: 0;
-    min-height: 72px;
-    padding: 7px;
-    gap: 5px;
-    color: var(--sem-text);
-    border: 1px solid var(--sem-border);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.035);
-    cursor: pointer;
-}
-
-.sem-theme-swatch:hover,
-.sem-theme-swatch.is-active {
-    border-color: var(--sem-swatch-accent, var(--sem-accent));
-}
-
-.sem-theme-swatch.is-active {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sem-swatch-accent, var(--sem-accent)) 24%, transparent);
-}
-
-.sem-theme-preview {
-    display: flex;
-    min-height: 34px;
-    padding: 7px;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    border-radius: 8px;
-    background: var(--sem-swatch-tint, var(--sem-glass));
-}
-
-.sem-theme-line {
-    width: 70%;
-    height: 3px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--sem-swatch-text, var(--sem-text)) 72%, transparent);
-}
-
-.sem-theme-line.is-accent {
-    width: 88%;
-    background: var(--sem-swatch-accent, var(--sem-accent));
-}
-
-.sem-theme-line.is-short {
-    width: 48%;
-}
-
-.sem-theme-name {
-    overflow: hidden;
-    color: var(--sem-swatch-text, var(--sem-text));
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sem-theme-check {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    color: var(--sem-swatch-accent, var(--sem-accent));
-    opacity: 0;
-}
-
-.sem-theme-swatch.is-active .sem-theme-check {
-    opacity: 1;
-}
-
-.sem-appearance-control {
-    min-height: 56px;
-    padding: 9px 0;
-    border-top: 1px solid color-mix(in srgb, var(--sem-border) 62%, transparent);
-}
-
-.sem-range-wrap {
-    display: grid;
-    width: min(290px, 42%);
-    grid-template-columns: minmax(110px, 1fr) 54px;
-    align-items: center;
-    gap: 10px;
-}
-
-.sem-range {
-    width: 100%;
-    accent-color: var(--sem-accent);
-}
-
-.sem-range-output {
-    color: color-mix(in srgb, var(--sem-accent) 64%, var(--sem-text));
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-}
-
-.sem-color-input {
-    width: 46px;
-    height: 34px;
-    padding: 3px;
-    border: 1px solid var(--sem-border);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.05);
-    cursor: pointer;
-}
-
-.sem-appearance-footer {
-    justify-content: flex-end;
-    padding-top: 8px;
-}
-
-.sem-root .sem-appearance-reset {
-    min-height: 34px;
-}
-
-.sem-metrics {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: stretch;
-    gap: 8px;
-}
-
-.sem-metric {
-    display: flex;
-    min-width: 78px;
-    padding: 9px 12px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--sem-border);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.045);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.sem-metric strong {
-    font-size: calc(1rem + var(--sem-font-adjust));
-    font-weight: 750;
-    line-height: 1;
-}
-
-.sem-metric small {
-    margin-top: 5px;
-    color: var(--sem-muted);
-    font-size: calc(0.66rem + var(--sem-font-adjust));
-    line-height: 1;
-    letter-spacing: 0.035em;
-    text-transform: uppercase;
-}
-
-.sem-metric.is-active strong {
-    color: var(--sem-positive);
-}
-
-.sem-metric.is-updates strong {
-    color: var(--sem-warning);
-}
-
-.sem-command-bar {
-    position: sticky;
-    z-index: 4;
-    top: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 -5px 10px;
-    padding: 9px 5px;
-    background: linear-gradient(to bottom, var(--sem-glass-strong) 75%, transparent);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-}
-
-.sem-search {
-    position: relative;
-    display: flex;
-    flex: 1 1 280px;
-    min-width: 180px;
-    align-items: center;
-}
-
-.sem-search > i {
-    position: absolute;
-    z-index: 1;
-    left: 14px;
-    color: var(--sem-muted);
-    pointer-events: none;
-}
-
-.sem-root .sem-search-input {
-    width: 100%;
-    height: 42px;
-    padding: 0 42px;
-    color: var(--sem-text);
-    border: 1px solid var(--sem-border);
-    border-radius: 14px;
-    outline: none;
-    background: rgba(0, 0, 0, 0.16);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
-    transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
-}
-
-.sem-root .sem-search-input:focus {
-    border-color: color-mix(in srgb, var(--sem-accent) 65%, transparent);
-    background: rgba(0, 0, 0, 0.23);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sem-accent) 16%, transparent);
-}
-
-.sem-native-toolbar {
-    display: flex;
-    flex: 0 1 auto;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 7px;
-    margin: 0;
-}
-
-.sem-native-bulk-hidden {
-    display: none !important;
-}
-
-.sem-native-bulk-header-hidden {
-    display: none !important;
-}
-
-.sem-root .sem-native-action,
-.sem-root .sem-button {
-    display: inline-flex;
-    min-height: 40px;
-    margin: 0;
-    padding: 8px 12px;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    color: var(--sem-text);
-    border: 1px solid var(--sem-border);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.055);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    cursor: pointer;
-    transition: transform 130ms ease, border-color 130ms ease, background 130ms ease;
-}
-
-.sem-root .sem-native-action:hover,
-.sem-root .sem-button:hover {
-    transform: translateY(-1px);
-    border-color: color-mix(in srgb, var(--sem-accent) 55%, transparent);
-    background: color-mix(in srgb, var(--sem-accent) 13%, rgba(255, 255, 255, 0.05));
-}
-
-.sem-root .sem-native-action:active,
-.sem-root .sem-button:active {
-    transform: translateY(0);
-}
-
-.sem-root .sem-native-action:focus-visible,
-.sem-root .sem-button:focus-visible,
-.sem-filter:focus-visible,
-.sem-section-toggle:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--sem-accent) 80%, white);
-    outline-offset: 2px;
-}
-
-.sem-root .sem-native-toolbar .expander {
-    display: none;
-}
-
-.sem-filter-bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 14px;
-    overflow: visible;
-}
-
-.sem-profile-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.sem-root .sem-profile-button {
-    min-height: 34px;
-    padding: 6px 10px;
-    color: color-mix(in srgb, var(--sem-accent) 42%, var(--sem-text));
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.035);
-}
-
-.sem-profile-input[hidden] {
-    display: none;
-}
-
-.sem-profile-overlay {
-    position: absolute;
-    z-index: 100;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    inset: 0;
-    display: grid;
-    padding: 20px;
-    place-items: center;
-    background: rgba(5, 5, 10, 0.64);
-    backdrop-filter: blur(16px) saturate(90%);
-    -webkit-backdrop-filter: blur(16px) saturate(90%);
-    animation: sem-profile-overlay-in 160ms ease-out;
-}
-
-.sem-profile-modal {
-    display: grid;
-    width: min(760px, 100%);
-    max-height: min(720px, calc(100% - 8px));
-    overflow: hidden;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    color: var(--sem-text);
-    border: 1px solid color-mix(in srgb, var(--sem-accent) 38%, var(--sem-border));
-    border-radius: 22px;
-    background:
-        radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--sem-accent) 18%, transparent), transparent 40%),
-        var(--sem-glass-strong);
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.sem-profile-modal-header {
-    display: flex;
-    padding: 20px 20px 16px;
-    align-items: flex-start;
-    gap: 14px;
-    border-bottom: 1px solid var(--sem-border);
-}
-
-.sem-profile-modal-copy {
-    min-width: 0;
-    flex: 1;
-}
-
-.sem-profile-modal-copy h3 {
-    margin: 0;
-    font-size: calc(1.12rem + var(--sem-font-adjust));
-    font-weight: 720;
-}
-
-.sem-profile-modal-copy p {
-    margin: 7px 0 0;
-    color: var(--sem-muted);
-    font-size: calc(0.78rem + var(--sem-font-adjust));
-    line-height: 1.45;
-}
-
-.sem-profile-modal .sem-button {
-    display: inline-flex;
-    min-height: 40px;
-    margin: 0;
-    padding: 8px 12px;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    color: var(--sem-text);
-    border: 1px solid var(--sem-border);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.055);
-    cursor: pointer;
-}
-
-.sem-profile-modal .sem-button:hover {
-    border-color: color-mix(in srgb, var(--sem-accent) 55%, transparent);
-    background: color-mix(in srgb, var(--sem-accent) 13%, rgba(255, 255, 255, 0.05));
-}
-
-.sem-profile-modal .sem-button:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--sem-accent) 80%, white);
-    outline-offset: 2px;
-}
-
-.sem-profile-modal .sem-button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.sem-profile-modal .sem-button.is-enable {
-    color: var(--sem-positive);
-    border-color: color-mix(in srgb, var(--sem-positive) 38%, transparent);
-    background: color-mix(in srgb, var(--sem-positive) 10%, transparent);
-}
-
-.sem-profile-close {
-    flex: 0 0 40px;
-    width: 40px;
-    padding: 0 !important;
-}
-
-.sem-profile-list {
-    min-height: 120px;
-    padding: 10px 12px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-}
-
-.sem-profile-row {
-    display: grid;
-    min-height: 58px;
-    margin: 6px 0;
-    padding: 9px 11px;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 10px;
-    border: 1px solid color-mix(in srgb, var(--sem-border) 82%, transparent);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.035);
-    cursor: pointer;
-}
-
-.sem-profile-row:hover {
-    border-color: color-mix(in srgb, var(--sem-accent) 38%, var(--sem-border));
-    background: color-mix(in srgb, var(--sem-accent) 7%, rgba(255, 255, 255, 0.035));
-}
-
-.sem-profile-row.is-unavailable {
-    opacity: 0.55;
-    cursor: default;
-}
-
-.sem-profile-check {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.sem-profile-check-visual {
-    position: relative;
-    display: block;
-    width: 22px;
-    height: 22px;
-    border: 1px solid color-mix(in srgb, var(--sem-muted) 72%, transparent);
-    border-radius: 7px;
-    background: rgba(0, 0, 0, 0.18);
-}
-
-.sem-profile-check:focus-visible + .sem-profile-check-visual {
-    outline: 2px solid var(--sem-accent);
-    outline-offset: 2px;
-}
-
-.sem-profile-check:checked + .sem-profile-check-visual {
-    border-color: var(--sem-accent);
-    background: color-mix(in srgb, var(--sem-accent) 72%, #171421);
-}
-
-.sem-profile-check:checked + .sem-profile-check-visual::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    left: 7px;
-    width: 5px;
-    height: 10px;
-    transform: rotate(45deg);
-    border-right: 2px solid white;
-    border-bottom: 2px solid white;
-}
-
-.sem-profile-check:disabled + .sem-profile-check-visual {
-    opacity: 0.35;
-}
-
-.sem-profile-row-copy {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.sem-profile-row-copy strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sem-profile-row-copy small {
-    min-width: 0;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-}
-
-.sem-profile-row-copy strong {
-    font-size: calc(0.86rem + var(--sem-font-adjust));
-}
-
-.sem-profile-row-copy small {
-    color: var(--sem-muted);
-    font-size: calc(0.7rem + var(--sem-font-adjust));
-}
-
-.sem-profile-state {
-    display: inline-flex;
-    min-height: 24px;
-    padding: 4px 8px;
-    align-items: center;
-    color: var(--sem-muted);
-    font-size: calc(0.66rem + var(--sem-font-adjust));
-    font-weight: 650;
-    border: 1px solid var(--sem-border);
-    border-radius: 999px;
-    white-space: nowrap;
-}
-
-.sem-profile-state.is-ready {
-    color: var(--sem-positive);
-    border-color: color-mix(in srgb, var(--sem-positive) 34%, transparent);
-    background: color-mix(in srgb, var(--sem-positive) 8%, transparent);
-}
-
-.sem-profile-state.is-installed {
-    color: color-mix(in srgb, var(--sem-accent) 48%, white);
-}
-
-.sem-profile-state.is-unavailable {
-    color: var(--sem-warning);
-}
-
-.sem-profile-modal-footer {
-    display: flex;
-    min-height: 64px;
-    padding: 11px 14px;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    border-top: 1px solid var(--sem-border);
-    background: rgba(0, 0, 0, 0.1);
-}
-
-.sem-profile-selected {
-    margin-right: auto;
-    color: var(--sem-muted);
-    font-size: calc(0.78rem + var(--sem-font-adjust));
-}
-
-.sem-filter-options {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 7px;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.sem-filter-options::-webkit-scrollbar {
-    display: none;
-}
-
-.sem-filter {
-    display: inline-flex;
-    min-height: 34px;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 7px;
-    color: var(--sem-muted);
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: transparent;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
-}
-
-.sem-filter:hover {
-    color: var(--sem-text);
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.sem-filter.is-active {
-    color: color-mix(in srgb, var(--sem-accent) 42%, white);
-    border-color: color-mix(in srgb, var(--sem-accent) 38%, transparent);
-    background: color-mix(in srgb, var(--sem-accent) 16%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
-
-.sem-filter.sem-quick-select {
-    flex: 0 0 auto;
-    color: color-mix(in srgb, var(--sem-accent) 45%, var(--sem-text));
-    border-color: var(--sem-border);
-    background: rgba(255, 255, 255, 0.035);
-}
-
-.sem-filter.sem-quick-select.is-active {
-    color: white;
-    border-color: color-mix(in srgb, var(--sem-accent) 62%, transparent);
-    background: color-mix(in srgb, var(--sem-accent) 28%, transparent);
-}
-
-.sem-selection-bar {
-    position: sticky;
-    z-index: 5;
-    top: 64px;
-    display: flex;
-    min-height: 52px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-    padding: 8px 10px 8px 15px;
-    align-items: center;
-    gap: 8px;
-    border: 1px solid color-mix(in srgb, var(--sem-accent) 38%, transparent);
-    border-radius: 15px;
-    background: color-mix(in srgb, var(--sem-glass-strong) 82%, var(--sem-accent) 8%);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    animation: sem-selection-in 170ms ease-out;
-}
-
-.sem-selection-bar[hidden] {
-    display: none;
-}
-
-.sem-selection-count {
-    margin-right: auto;
-    white-space: nowrap;
-}
-
-.sem-selection-progress {
-    color: var(--sem-muted);
-    font-size: calc(0.82rem + var(--sem-font-adjust));
-}
-
-.sem-root .sem-button.is-enable {
-    color: var(--sem-positive);
-}
-
-.sem-root .sem-button.is-danger {
-    color: #ffe9ec;
-    border-color: color-mix(in srgb, var(--sem-danger) 42%, transparent);
-    background: color-mix(in srgb, var(--sem-danger) 16%, transparent);
-}
-
-.sem-root .sem-button:disabled,
-.sem-selection-bar.is-busy .sem-button {
-    transform: none;
-    opacity: 0.48;
-    cursor: progress;
-}
-
-.sem-section {
-    margin-top: 11px;
-    overflow: hidden;
-    border: 1px solid var(--sem-border);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.035);
-    box-shadow:
-        0 14px 36px rgba(0, 0, 0, 0.13),
-        inset 0 1px 0 rgba(255, 255, 255, 0.055);
-    transition: border-color 150ms ease, background 150ms ease;
-}
-
-.sem-section:hover {
-    border-color: color-mix(in srgb, var(--sem-border) 68%, var(--sem-accent));
-}
-
-.sem-section.is-collapsed {
-    background: rgba(255, 255, 255, 0.022);
-}
-
-.sem-section-header {
-    display: flex;
-    min-height: 68px;
-    padding: 8px 10px;
-    align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid var(--sem-border);
-    background:
-        linear-gradient(110deg, rgba(255, 255, 255, 0.045), transparent 55%),
-        rgba(0, 0, 0, 0.055);
-}
-
-.sem-section.is-collapsed .sem-section-header {
-    border-bottom-color: transparent;
-}
-
-.sem-section-toggle {
-    display: flex;
-    min-width: 0;
-    padding: 2px 4px;
-    flex: 1;
-    align-items: center;
-    gap: 12px;
-    color: inherit;
-    text-align: start;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-}
-
-.sem-section-icon {
-    display: grid;
-    flex: 0 0 38px;
-    width: 38px;
-    height: 38px;
-    place-items: center;
-    color: color-mix(in srgb, var(--sem-accent) 60%, white);
-    border: 1px solid color-mix(in srgb, var(--sem-accent) 28%, transparent);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--sem-accent) 10%, transparent);
-}
-
-.sem-section-copy {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.sem-section-title {
-    overflow: hidden;
-    font-size: calc(0.98rem + var(--sem-font-adjust));
-    font-weight: 690;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sem-section-hint {
-    overflow: hidden;
-    color: var(--sem-muted);
-    font-size: calc(0.75rem + var(--sem-font-adjust));
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sem-section-count {
-    display: inline-grid;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 8px;
-    place-items: center;
-    color: var(--sem-muted);
-    font-size: calc(0.75rem + var(--sem-font-adjust));
-    border: 1px solid var(--sem-border);
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.12);
-}
-
-.sem-section-chevron {
-    width: 18px;
-    color: var(--sem-muted);
-    text-align: center;
-    transition: transform 180ms ease;
-}
-
-.sem-section.is-collapsed .sem-section-chevron {
-    transform: rotate(-90deg);
-}
-
-.sem-section-actions {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 6px;
-}
-
-.sem-section-actions .menu_button {
-    min-height: 36px;
-    margin: 0;
-    border-radius: 11px;
-}
-
-.sem-section-body[hidden] {
-    display: none;
-}
-
-.sem-section-native-container {
-    margin: 0 !important;
-    padding: 10px;
-}
-
-.sem-section-native-container > div:first-child:empty {
-    display: none;
-}
-
-.sem-section-native-container > .flex-container.justifyCenter,
-.sem-section-native-container > .flex-container.justifycenter {
-    margin: 12px 0;
-    color: var(--sem-muted);
-}
-
-.sem-section-native-container .extension_block.sem-card {
-    position: relative;
-    display: grid;
-    min-height: 60px;
-    margin: 6px 0;
-    padding: 10px 10px;
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 9px;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--sem-border) 82%, transparent);
-    border-radius: 14px;
-    background:
-        linear-gradient(110deg, rgba(255, 255, 255, 0.042), transparent 44%),
-        color-mix(in srgb, var(--sem-surface) 82%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-    transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
-}
-
-.sem-section-external .extension_block.sem-card {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-}
-
-.sem-section-native-container .extension_block.sem-card:hover {
-    z-index: 1;
-    transform: translateY(-1px);
-    border-color: color-mix(in srgb, var(--sem-accent) 36%, var(--sem-border));
-    background:
-        linear-gradient(110deg, rgba(255, 255, 255, 0.06), transparent 44%),
-        color-mix(in srgb, var(--sem-surface) 84%, var(--sem-accent) 5%);
-}
-
-.sem-section-native-container .extension_block.sem-card[hidden] {
-    display: none;
-}
-
-.sem-section-native-container .extension_block.sem-card.sem-delete-failed {
-    border-color: color-mix(in srgb, var(--sem-danger) 64%, transparent);
-    animation: sem-shake 260ms ease;
-}
-
-.sem-card .extension_toggle {
-    display: grid;
-    width: 42px;
-    place-items: center;
-}
-
-.sem-card .extension_toggle input[type="checkbox"] {
-    position: relative;
-    width: 38px;
-    min-width: 38px;
-    height: 22px;
-    margin: 0;
-    appearance: none;
-    -webkit-appearance: none;
-    border: 1px solid color-mix(in srgb, var(--sem-muted) 55%, transparent);
-    border-radius: 999px;
-    outline: none;
-    background: rgba(0, 0, 0, 0.28);
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
-    cursor: pointer;
-    transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
-}
-
-.sem-card .extension_toggle input[type="checkbox"]::before {
-    content: '';
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--sem-text) 72%, #8b8991);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.36);
-    transition: transform 150ms ease, background 150ms ease;
-}
-
-.sem-card .extension_toggle input[type="checkbox"]:checked {
-    border-color: color-mix(in srgb, var(--sem-positive) 68%, transparent);
-    background: color-mix(in srgb, var(--sem-positive) 42%, rgba(0, 0, 0, 0.2));
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sem-positive) 9%, transparent);
-}
-
-.sem-card .extension_toggle input[type="checkbox"]:checked::before {
-    transform: translateX(16px);
-    background: #f7fff9;
-}
-
-.sem-card .extension_toggle input[type="checkbox"]:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--sem-accent) 80%, white);
-    outline-offset: 2px;
-}
-
-.sem-card .extension_toggle input[type="checkbox"]:disabled {
-    opacity: 0.38;
-    cursor: not-allowed;
-}
-
-.sem-card .extension_icon {
-    display: grid;
-    width: 31px;
-    height: 31px;
-    place-items: center;
-    color: var(--sem-muted);
-    border: 1px solid var(--sem-border);
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.12);
-}
-
-.sem-card .extension_text_block {
-    display: flex;
-    min-width: 0;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 8px;
-}
-
-.sem-card .extension_text_block > a,
-.sem-card .extension_text_block > span:not(.sem-status) {
-    min-width: 0;
-    color: inherit;
-    text-decoration: none;
-}
-
-.sem-card .extension_enabled,
-.sem-card .extension_disabled,
-.sem-card .extension_missing {
-    display: flex;
-    min-width: 0;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 7px;
-}
-
-.sem-card .extension_name {
-    overflow: hidden;
-    max-width: min(430px, 42vw);
-    color: var(--sem-text);
-    font-size: calc(0.9rem + var(--sem-font-adjust));
-    font-weight: 650;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sem-card .extension_author,
-.sem-card .extension_version,
-.sem-card .extension_modules {
-    color: var(--sem-muted);
-    font-size: calc(0.72rem + var(--sem-font-adjust));
-}
-
-.sem-card .extension_version:not(:empty)::before {
-    content: 'v';
-    opacity: 0.62;
-}
-
-.sem-status {
-    display: inline-flex;
-    min-height: 22px;
-    padding: 3px 8px;
-    align-items: center;
-    color: var(--sem-muted);
-    font-size: calc(0.66rem + var(--sem-font-adjust));
-    font-weight: 650;
-    line-height: 1;
-    border: 1px solid var(--sem-border);
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.12);
-}
-
-.sem-status.is-enabled {
-    color: var(--sem-positive);
-    border-color: color-mix(in srgb, var(--sem-positive) 32%, transparent);
-    background: color-mix(in srgb, var(--sem-positive) 9%, transparent);
-}
-
-.sem-status.is-missing {
-    color: var(--sem-warning);
-}
-
-.sem-card .extension_actions {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 5px;
-}
-
-.sem-card .extension_actions .menu_button {
-    display: inline-grid;
-    width: 34px;
-    min-width: 34px;
-    height: 34px;
-    min-height: 34px;
-    margin: 0;
-    padding: 0;
-    place-items: center;
-    color: var(--sem-muted);
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: transparent;
-}
-
-.sem-card .extension_actions .menu_button:hover {
-    color: var(--sem-text);
-    border-color: var(--sem-border);
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.sem-card .extension_actions .btn_delete:hover {
-    color: var(--sem-danger);
-    border-color: color-mix(in srgb, var(--sem-danger) 38%, transparent);
-    background: color-mix(in srgb, var(--sem-danger) 10%, transparent);
-}
-
-.sem-card .extension_actions .btn_update:not(.displayNone) {
-    color: var(--sem-warning);
-    border-color: color-mix(in srgb, var(--sem-warning) 32%, transparent);
-    background: color-mix(in srgb, var(--sem-warning) 9%, transparent);
-}
-
-.sem-select-wrap {
-    position: relative;
-    display: none;
-    width: 42px;
-    height: 34px;
-    place-items: center;
-    cursor: pointer;
-}
-
-.sem-root.is-selection-mode .sem-select-wrap {
-    display: grid;
-}
-
-.sem-root.is-selection-mode .sem-card .extension_toggle {
-    display: none;
-}
-
-.sem-select {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.sem-select-visual {
-    position: relative;
-    display: block;
-    width: 22px;
-    height: 22px;
-    border: 1px solid color-mix(in srgb, var(--sem-muted) 72%, transparent);
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.16);
-    transition: border-color 130ms ease, background 130ms ease, transform 130ms ease;
-}
-
-.sem-select:focus-visible + .sem-select-visual {
-    outline: 2px solid var(--sem-accent);
-    outline-offset: 2px;
-}
-
-.sem-select:checked + .sem-select-visual {
-    border-color: var(--sem-accent);
-    background: color-mix(in srgb, var(--sem-accent) 76%, #191622);
-    transform: scale(1.05);
-}
-
-.sem-select:checked + .sem-select-visual::after {
-    content: '';
-    position: absolute;
-    top: 4px;
-    left: 7px;
-    width: 5px;
-    height: 9px;
-    transform: rotate(45deg);
-    border-right: 2px solid white;
-    border-bottom: 2px solid white;
-}
-
-.sem-select-wrap.is-protected {
-    opacity: 0.28;
-    cursor: not-allowed;
-}
-
-.sem-empty {
-    margin: 16px 0;
-    padding: 30px 18px;
-    color: var(--sem-muted);
-    text-align: center;
-    border: 1px dashed var(--sem-border);
-    border-radius: 16px;
-    background: rgba(0, 0, 0, 0.08);
-}
-
-.sem-empty[hidden] {
-    display: none;
-}
-
-.sem-modules {
-    margin: 13px 0 0;
-    padding: 12px 15px;
-    color: var(--sem-muted);
-    border: 1px solid color-mix(in srgb, var(--sem-border) 72%, transparent);
-    border-radius: 14px;
-    background: rgba(0, 0, 0, 0.09);
-}
-
-.sem-modules h3 {
-    display: inline;
-    margin: 0 7px 0 0;
-    color: var(--sem-muted);
-    font-size: calc(0.76rem + var(--sem-font-adjust));
-    font-weight: 650;
-    text-transform: uppercase;
-}
-
-.sem-modules p {
-    display: inline;
-    margin: 0;
-    font-size: calc(0.78rem + var(--sem-font-adjust));
-}
-
-.sem-root > .info-block {
-    margin: 0 0 12px;
-    border-radius: 14px;
-}
-
-.sem-manager-entry {
-    position: relative;
-}
-
-.sem-manager-entry::after {
-    content: '';
-    width: 6px;
-    height: 6px;
-    margin-left: 3px;
-    border-radius: 50%;
-    background: var(--SmartThemeQuoteColor, #9f86ff);
-    box-shadow: 0 0 9px var(--SmartThemeQuoteColor, #9f86ff);
-}
-
-@keyframes sem-selection-in {
-    from { opacity: 0; transform: translateY(-5px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes sem-profile-overlay-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-@keyframes sem-shake {
-    0%, 100% { transform: translateX(0); }
-    30% { transform: translateX(-4px); }
-    70% { transform: translateX(4px); }
-}
-
-@media (max-width: 1100px) {
-    .popup.sem-dialog {
-        width: calc(100vw - 18px);
-        width: calc(100dvw - 18px);
-        height: calc(100vh - 18px);
-        height: calc(100dvh - 18px);
-        border-radius: 19px;
+    .sem-appearance-group-copy small {
+        color: var(--sem-muted) !important;
+        line-height: 1.35 !important;
     }
 
-    .sem-root {
-        padding: 16px;
-    }
-
-    .sem-command-bar {
-        position: relative;
-        top: auto;
-        flex-wrap: wrap;
-    }
-
-    .sem-search {
-        flex-basis: 100%;
-    }
-
-    .sem-native-toolbar {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        width: 100%;
-        align-items: stretch;
-    }
-
-    .sem-native-toolbar .sem-native-action {
-        width: 100%;
-        min-width: 0;
-        min-height: 64px;
-        padding: 9px 10px;
-        line-height: 1.25;
-        text-align: center;
-        white-space: normal;
-    }
-
-    .sem-selection-bar {
-        position: relative;
-        top: auto;
-        flex-wrap: wrap;
-    }
-
-    .sem-selection-count {
-        flex: 1 0 calc(100% - 120px);
+    .sem-appearance-group {
+        display: grid !important;
+        gap: 9px !important;
+        margin-bottom: 12px !important;
     }
 
     .sem-theme-grid {
-        grid-template-columns: repeat(4, minmax(90px, 1fr));
-    }
-}
-
-@media (max-width: 640px) {
-    .sem-root {
-        padding: 12px;
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
     }
 
-    .sem-hero {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 13px;
+    .sem-theme-swatch {
+        position: relative !important;
+        display: grid !important;
+        min-width: 0 !important;
+        min-height: 72px !important;
+        padding: 7px !important;
+        gap: 5px !important;
+        color: var(--sem-text) !important;
+        border: 1px solid var(--sem-border) !important;
+        border-radius: 12px !important;
+        background: rgba(255, 255, 255, 0.035) !important;
+        cursor: pointer !important;
     }
 
-    .sem-metrics {
-        width: 100%;
+    .sem-theme-swatch:hover,
+    .sem-theme-swatch.is-active {
+        border-color: var(--sem-swatch-accent, var(--sem-accent)) !important;
     }
 
-    .sem-metric {
-        min-width: 0;
-        flex: 1;
+    .sem-theme-swatch.is-active {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--sem-swatch-accent, var(--sem-accent)) 24%, transparent) !important;
     }
 
-    .sem-brand-copy p {
-        white-space: normal;
+    .sem-theme-preview {
+        display: flex !important;
+        min-height: 34px !important;
+        padding: 7px !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        border-radius: 8px !important;
+        background: var(--sem-swatch-tint, var(--sem-glass)) !important;
     }
 
-    .sem-title-row {
-        align-items: flex-start;
+    .sem-theme-line {
+        width: 70% !important;
+        height: 3px !important;
+        border-radius: 999px !important;
+        background: color-mix(in srgb, var(--sem-swatch-text, var(--sem-text)) 72%, transparent) !important;
     }
 
-    .sem-theme-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .sem-theme-line.is-accent {
+        width: 88% !important;
+        background: var(--sem-swatch-accent, var(--sem-accent)) !important;
+    }
+
+    .sem-theme-line.is-short {
+        width: 48% !important;
+    }
+
+    .sem-theme-name {
+        overflow: hidden !important;
+        color: var(--sem-swatch-text, var(--sem-text)) !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+
+    .sem-theme-check {
+        position: absolute !important;
+        top: 5px !important;
+        right: 5px !important;
+        color: var(--sem-swatch-accent, var(--sem-accent)) !important;
+        opacity: 0 !important;
+    }
+
+    .sem-theme-swatch.is-active .sem-theme-check {
+        opacity: 1 !important;
     }
 
     .sem-appearance-control {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 9px;
+        min-height: 56px !important;
+        padding: 9px 0 !important;
+        border-top: 1px solid color-mix(in srgb, var(--sem-border) 62%, transparent) !important;
     }
 
     .sem-range-wrap {
-        width: 100%;
+        display: grid !important;
+        width: min(290px, 42%) !important;
+        grid-template-columns: minmax(110px, 1fr) 54px !important;
+        align-items: center !important;
+        gap: 10px !important;
     }
 
-    .sem-native-toolbar {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+    .sem-range {
+        width: 100% !important;
+        accent-color: var(--sem-accent) !important;
     }
 
-    .sem-native-toolbar .sem-native-action:last-child {
-        grid-column: 1 / -1;
-        width: 100%;
+    .sem-range-output {
+        color: color-mix(in srgb, var(--sem-accent) 64%, var(--sem-text)) !important;
+        font-variant-numeric: tabular-nums !important;
+        text-align: right !important;
     }
 
-    .sem-filter-bar {
-        grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .sem-filter-options {
-        grid-column: 1 / -1;
-    }
-
-    .sem-profile-actions {
-        min-width: 0;
-    }
-
-    .sem-root .sem-profile-button {
-        flex: 0 0 44px;
-        width: 44px;
-        min-width: 44px;
-        padding-inline: 0;
-    }
-
-    .sem-root .sem-profile-button span {
-        display: none;
+    .sem-color-input {
+        width: 46px !important;
+        height: 34px !important;
+        padding: 3px !important;
+        border: 1px solid var(--sem-border) !important;
+        border-radius: 10px !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+        cursor: pointer !important;
     }
 
     .sem-profile-overlay {
-        padding: 8px;
+        position: absolute !important;
+        z-index: 100 !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        inset: 0 !important;
+        display: grid !important;
+        padding: 20px !important;
+        place-items: center !important;
+        background: rgba(5, 5, 10, 0.64) !important;
+        backdrop-filter: blur(16px) saturate(90%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(90%) !important;
+        animation: sem-profile-overlay-in 160ms ease-out !important;
     }
 
     .sem-profile-modal {
-        max-height: calc(100% - 4px);
-        border-radius: 17px;
+        display: grid !important;
+        width: min(760px, 100%) !important;
+        max-height: min(720px, calc(100% - 8px)) !important;
+        overflow: hidden !important;
+        grid-template-rows: auto minmax(0, 1fr) auto !important;
+        color: var(--sem-text) !important;
+        border: 1px solid color-mix(in srgb, var(--sem-accent) 38%, var(--sem-border)) !important;
+        border-radius: 22px !important;
+        background:
+            radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--sem-accent) 18%, transparent), transparent 40%),
+            var(--sem-glass-strong) !important;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
     }
 
     .sem-profile-modal-header {
-        padding: 15px 14px 12px;
+        display: flex !important;
+        padding: 20px 20px 16px !important;
+        align-items: flex-start !important;
+        gap: 14px !important;
+        border-bottom: 1px solid var(--sem-border) !important;
+    }
+
+    .sem-profile-modal-copy {
+        min-width: 0 !important;
+        flex: 1 !important;
+    }
+
+    .sem-profile-modal-copy h3 {
+        margin: 0 !important;
+        font-size: calc(17.92px + var(--sem-font-adjust)) !important;
+        font-weight: 720 !important;
+    }
+
+    .sem-profile-modal-copy p {
+        margin: 7px 0 0 !important;
+        color: var(--sem-muted) !important;
+        font-size: calc(12.48px + var(--sem-font-adjust)) !important;
+        line-height: 1.45 !important;
+    }
+
+    .sem-profile-modal .sem-button {
+        display: inline-flex !important;
+        min-height: 40px !important;
+        margin: 0 !important;
+        padding: 8px 12px !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 7px !important;
+        color: var(--sem-text) !important;
+        border: 1px solid var(--sem-border) !important;
+        border-radius: 12px !important;
+        background: rgba(255, 255, 255, 0.055) !important;
+        cursor: pointer !important;
+    }
+
+    .sem-profile-modal .sem-button:hover {
+        border-color: color-mix(in srgb, var(--sem-accent) 55%, transparent) !important;
+        background: color-mix(in srgb, var(--sem-accent) 13%, rgba(255, 255, 255, 0.05)) !important;
+    }
+
+    .sem-profile-modal .sem-button:focus-visible {
+        outline: 2px solid color-mix(in srgb, var(--sem-accent) 80%, white) !important;
+        outline-offset: 2px !important;
+    }
+
+    .sem-profile-modal .sem-button:disabled {
+        opacity: 0.45 !important;
+        cursor: not-allowed !important;
+    }
+
+    .sem-profile-modal .sem-button.is-enable {
+        color: var(--sem-positive) !important;
+        border-color: color-mix(in srgb, var(--sem-positive) 38%, transparent) !important;
+        background: color-mix(in srgb, var(--sem-positive) 10%, transparent) !important;
+    }
+
+    .sem-profile-close {
+        flex: 0 0 40px !important;
+        width: 40px !important;
+        padding: 0 !important;
     }
 
     .sem-profile-list {
-        padding: 7px;
+        min-height: 120px !important;
+        padding: 10px 12px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        scrollbar-gutter: stable !important;
     }
 
     .sem-profile-row {
-        padding: 9px;
-        grid-template-columns: auto minmax(0, 1fr);
+        display: grid !important;
+        min-height: 58px !important;
+        margin: 6px 0 !important;
+        padding: 9px 11px !important;
+        grid-template-columns: auto minmax(0, 1fr) auto !important;
+        align-items: center !important;
+        gap: 10px !important;
+        border: 1px solid color-mix(in srgb, var(--sem-border) 82%, transparent) !important;
+        border-radius: 14px !important;
+        background: rgba(255, 255, 255, 0.035) !important;
+        cursor: pointer !important;
+    }
+
+    .sem-profile-row:hover {
+        border-color: color-mix(in srgb, var(--sem-accent) 38%, var(--sem-border)) !important;
+        background: color-mix(in srgb, var(--sem-accent) 7%, rgba(255, 255, 255, 0.035)) !important;
+    }
+
+    .sem-profile-row.is-unavailable {
+        opacity: 0.55 !important;
+        cursor: default !important;
+    }
+
+    .sem-profile-check {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    .sem-profile-check-visual {
+        position: relative !important;
+        display: block !important;
+        width: 22px !important;
+        height: 22px !important;
+        border: 1px solid color-mix(in srgb, var(--sem-muted) 72%, transparent) !important;
+        border-radius: 7px !important;
+        background: rgba(0, 0, 0, 0.18) !important;
+    }
+
+    .sem-profile-check:focus-visible + .sem-profile-check-visual {
+        outline: 2px solid var(--sem-accent) !important;
+        outline-offset: 2px !important;
+    }
+
+    .sem-profile-check:checked + .sem-profile-check-visual {
+        border-color: var(--sem-accent) !important;
+        background: color-mix(in srgb, var(--sem-accent) 72%, #171421) !important;
+    }
+
+    .sem-profile-check:checked + .sem-profile-check-visual::after {
+        content: '' !important;
+        position: absolute !important;
+        top: 3px !important;
+        left: 7px !important;
+        width: 5px !important;
+        height: 10px !important;
+        transform: rotate(45deg) !important;
+        border-right: 2px solid white !important;
+        border-bottom: 2px solid white !important;
+    }
+
+    .sem-profile-check:disabled + .sem-profile-check-visual {
+        opacity: 0.35 !important;
+    }
+
+    .sem-profile-row-copy {
+        display: flex !important;
+        min-width: 0 !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+    }
+
+    .sem-profile-row-copy strong {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+
+    .sem-profile-row-copy small {
+        min-width: 0 !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .sem-profile-row-copy strong {
+        font-size: calc(13.76px + var(--sem-font-adjust)) !important;
+    }
+
+    .sem-profile-row-copy small {
+        color: var(--sem-muted) !important;
+        font-size: calc(11.2px + var(--sem-font-adjust)) !important;
     }
 
     .sem-profile-state {
-        grid-column: 2;
-        width: max-content;
+        display: inline-flex !important;
+        min-height: 24px !important;
+        padding: 4px 8px !important;
+        align-items: center !important;
+        color: var(--sem-muted) !important;
+        font-size: calc(10.56px + var(--sem-font-adjust)) !important;
+        font-weight: 650 !important;
+        border: 1px solid var(--sem-border) !important;
+        border-radius: 999px !important;
+        white-space: nowrap !important;
+    }
+
+    .sem-profile-state.is-ready {
+        color: var(--sem-positive) !important;
+        border-color: color-mix(in srgb, var(--sem-positive) 34%, transparent) !important;
+        background: color-mix(in srgb, var(--sem-positive) 8%, transparent) !important;
+    }
+
+    .sem-profile-state.is-installed {
+        color: color-mix(in srgb, var(--sem-accent) 48%, white) !important;
+    }
+
+    .sem-profile-state.is-unavailable {
+        color: var(--sem-warning) !important;
     }
 
     .sem-profile-modal-footer {
-        flex-wrap: wrap;
+        display: flex !important;
+        min-height: 64px !important;
+        padding: 11px 14px !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 8px !important;
+        border-top: 1px solid var(--sem-border) !important;
+        background: rgba(0, 0, 0, 0.1) !important;
     }
 
     .sem-profile-selected {
-        flex-basis: 100%;
+        margin-right: auto !important;
+        color: var(--sem-muted) !important;
+        font-size: calc(12.48px + var(--sem-font-adjust)) !important;
     }
 
-    .sem-section-header {
-        align-items: center;
-        flex-direction: row;
+    @container sem-cards (min-width:970px) {
+        .sem-root:not(.sem-list) .sem-section-native-container {grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+    }
+    @container sem-cards (max-width:782px) {
+        .sem-root .sem-section-native-container {grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+        .sem-root .sem-selection-bar .sem-button span {display:none !important}
+        .sem-root .sem-selection-bar .sem-button {min-width:40px !important; padding:0 !important}
+        .sem-root.sem-list .sem-card.extension_block {grid-template-columns:44px minmax(0,1fr) 40px 92px 46px 38px !important; gap:6px !important}
+        .sem-list .sem-card:not(.sem-expanded) .extension_actions .btn_update::after {display:none !important}
+    }
+    @media (max-width:880px) {
+        .popup.sem-dialog {--sem-pad:15px !important; --sem-max-w:calc(100vw - 12px) !important; --sem-max-h:calc(100dvh - 12px) !important; border-radius:17px !important}
+    }
+    @container sem-frame (max-width:865px) {
+        .sem-root {display:block !important}
+        .sem-root .sem-menu {display:flex !important; width:40px !important; padding:0 !important; flex:none !important}
+        .sem-menu span {display:none !important}
+        .sem-library {height:100% !important}
+        .sem-root .sem-sidebar {display:none !important}
+        .sem-sidebar .sem-brand {padding:10px 9px 5px !important}
+        .sem-sidebar .sem-caption {padding-block:6px 2px !important}
+        .sem-sidebar .sem-caption:nth-of-type(2) {margin-top:4px !important}
+        .sem-sidebar,.sem-filter-options,.sem-profile-actions {gap:2px !important}
+        .sem-nav-open .sem-sidebar {display:flex !important; position:absolute !important; inset:0 auto 0 0 !important; background:var(--sem-tint) !important; width:min(270px,85vw) !important; z-index:12 !important}
+        .sem-nav-open .sem-shade {display:block !important; position:absolute !important; inset:0 !important; z-index:11 !important; background:#02081399 !important}
+        .sem-hero h2 {min-width:0 !important; white-space:nowrap !important; text-overflow:ellipsis !important; overflow:hidden !important}
+        .sem-tools {padding-top:13px !important; padding-bottom:5px !important}
+        .sem-hero {margin-bottom:10px !important}
+        .sem-hero h2 {font-size:calc(21.44px + var(--sem-font-adjust)) !important}
+        .sem-root input.sem-search-input {font-size:max(16px,var(--sem-size)) !important}
+        .sem-theme-grid {grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+    }
+    @container sem-frame (max-width:668px) {
+        .sem-root {--sem-pad:11px !important}
+
+        .sem-root .sem-quick-select {padding:7px 10px !important}
+        .sem-section-icon {display:none !important}
+        .sem-root .sem-section-toggle {padding-inline:3px !important}
+        .sem-root .sem-section-native-container {gap:9px !important}
+        .sem-root .sem-card.extension_block {padding:12px 11px 6px !important; min-height:165px !important; grid-template-columns:38px minmax(0,1fr) 36px 42px !important; border-radius:14px !important}
+        .sem-root .sem-card .extension_icon {width:36px !important; height:36px !important; border-radius:10px !important}
+        .sem-root .sem-card .extension_icon svg {width:21px !important; height:21px !important}
+        .sem-root .sem-card .extension_name {font-size:var(--sem-size) !important}
+        .sem-card:not(.sem-expanded) .extension_actions .btn_update::after {display:none !important}
+        .sem-root .sem-card .extension_author:empty {display:none !important}
+        .sem-root .sem-card .extension_version {overflow-wrap:anywhere !important; min-width:0 !important}
+        .sem-root.sem-list .sem-card.extension_block {grid-template-columns:minmax(0,1fr) 38px 44px 38px !important; gap:4px !important; padding:10px 0 !important}
+        .sem-root.sem-list .sem-card .extension_icon, .sem-root.sem-list .sem-card .sem-status {display:none !important}
+        .sem-root.sem-list .sem-card .sem-status.is-missing {display:flex !important; grid-area:2/1/3/-1 !important}
+        .sem-root.sem-list .sem-card .extension_text_block {grid-area:1/1 !important}
+        .sem-root.sem-list .sem-card .extension_toggle {grid-area:1/3 !important}
+        .sem-root.sem-list .sem-card :is(.sem-details,.sem-select-wrap) {grid-area:1/4 !important}
+        .sem-root.sem-list .sem-card:not(.sem-expanded) .extension_actions .btn_update {grid-area:1/2 !important}
+        .sem-root.sem-list.is-selection-mode .sem-card .extension_text_block {grid-column:1/4 !important}
+        .sem-root .sem-expanded .extension_actions {inset:55px 3px auto !important}
+        .sem-root .sem-expanded .extension_actions .menu_button {padding:7px 5px !important}
+        .sem-selection-bar {gap:4px !important}
+        .sem-selection-count {font-size:var(--sem-sub) !important}
+        .sem-search {gap:5px !important; padding-left:9px !important}
+
+        .sem-profile-modal {background:var(--sem-tint) !important}
+        .sem-theme-grid {grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+        .sem-appearance-control {flex-direction:column !important; align-items:stretch !important}
+        .sem-range-wrap {width:100% !important}
+        .sem-profile-overlay {padding:6px !important}
+        .sem-profile-modal {max-height:100% !important}
+        .sem-profile-modal-header,.sem-profile-modal-footer {padding:10px !important}
+        .sem-profile-modal-header {max-height:28dvh !important; overflow:auto !important}
+        .sem-profile-modal-footer {flex-wrap:wrap !important}
+        .sem-profile-selected {flex-basis:100% !important}
+        .sem-profile-row {grid-template-columns:24px minmax(0,1fr) !important}
+        .sem-profile-state {grid-column:2 !important; justify-self:start !important}
+    }
+    @container sem-frame (max-width:500px) {
+        .sem-hero h2 {font-size:16px !important}
+        .sem-hero {gap:5px !important}
+        .sem-root .sem-views button {width:36px !important}
+        .sem-selection-count span:first-child {position:absolute !important; width:1px !important; height:1px !important; overflow:hidden !important; clip-path:inset(50%) !important}
+        .sem-small-count {
+            display:block !important; min-width:30px !important; text-align:center !important; font-variant-numeric:tabular-nums !important;
+            color:var(--sem-accent) !important; padding:6px !important; border-radius:9px !important; background:var(--sem-highlight) !important;
+        }
+        .sem-selection-progress {order:1 !important; flex-basis:100% !important}
+        .sem-root .sem-quick-select span,.sem-results {display:none !important}
+        .sem-root .sem-quick-select {width:40px !important; padding:0 !important}
+        .sem-root .sem-card .sem-status {font-size:11px !important; gap:4px !important; overflow-wrap:anywhere !important}
+        .sem-status::before {width:5px !important; height:5px !important}
+        .sem-root .sem-card.extension_block {padding-inline:9px !important}
+        .sem-root .sem-sidebar .sem-filter span {white-space:nowrap !important}
+        .sem-root input.sem-search-input::placeholder {font-size:14px !important}
+        .sem-root .sem-card .extension_actions .menu_button {font-size:11px !important; gap:4px !important}
+    }
+    @container sem-cards (max-width:318px) {
+        .sem-root .sem-section-native-container {grid-template-columns:1fr !important}
+        .sem-hero {gap:5px !important}
+
+        .sem-hero h2 {font-size:15.04px !important}
     }
 
-    .sem-section-native-container .extension_block.sem-card {
-        padding: 10px 8px;
-        grid-template-columns: auto auto minmax(0, 1fr);
+    @media (pointer:coarse) {
+        .sem-root :is(.sem-button,.menu_button,.sem-filter,.sem-section-toggle) {min-height:44px !important}
+        .sem-root .sem-selection-bar .sem-button {min-width:42px !important}
+        .sem-root .sem-views button {width:40px !important; min-height:40px !important}
+        .sem-root .sem-sidebar :is(.sem-button,.sem-filter) {min-height:44px !important}
+        .sem-root .sem-card .sem-details {width:42px !important; min-height:44px !important}
+        .sem-root .sem-card .extension_actions .menu_button {min-height:44px !important}
+        .sem-root .sem-card:not(.sem-expanded) .btn_update {min-width:38px !important}
+        .sem-root .sem-hero h2 {min-width:0 !important}
+        .sem-root .sem-card .extension_toggle {min-height:44px !important}
+        .sem-root .sem-card:not(.sem-expanded) .extension_actions .btn_update {padding-inline:7px !important}
+        .sem-root .sem-menu,.sem-root .sem-quick-select {min-height:44px !important}
     }
-
-    .sem-section-external .extension_block.sem-card {
-        grid-template-columns: auto auto minmax(0, 1fr);
+    @media (max-height:540px) {
+        .sem-tools {position:relative !important}
+        .sem-profile-modal {display:flex !important; flex-direction:column !important; overflow:auto !important}
+        .sem-profile-list {min-height:100px !important}
     }
+    @media (max-width:680px), (pointer:coarse) {
+        .popup.sem-dialog,.sem-tools,.sem-profile-overlay,.sem-appearance-panel {
+            backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+        }
 
-    .sem-card .extension_actions {
-        grid-column: 2 / -1;
-        flex-wrap: wrap;
-        justify-content: flex-end;
     }
-
-    .sem-card .extension_name {
-        max-width: 52vw;
+    body.no-blur .popup.sem-dialog,body.no-blur .sem-tools,body.no-blur .sem-profile-overlay,
+    body.no-blur .sem-appearance-panel {backdrop-filter:none !important; -webkit-backdrop-filter:none !important}
+    /* Custom groups use the library's original cards. */
+    .sem-root .sem-sort {
+        min-height:42px !important; min-width:44px !important; max-width:42% !important; gap:8px !important; padding:6px 12px !important;
+        flex:none !important; font-size:var(--sem-sub) !important;
     }
-
-    .sem-selection-bar .sem-button span {
-        display: none;
+    .sem-root .sem-sort i {font-size:16px !important}
+    .sem-root .sem-sort[inert] {display:none !important}
+    .sem-root .sem-group-nav {display:grid !important; min-width:0 !important; gap:3px !important}
+    .sem-root .sem-group-nav:empty {display:none !important}
+    .sem-sidebar .sem-caption:nth-of-type(3) {margin-top:8px !important; border-top:1px solid var(--sem-line) !important}
+    .sem-root .sem-sidebar .sem-create-group {color:var(--sem-accent) !important}
+    .sem-group-row {display:grid !important; grid-template-columns:minmax(0,1fr) 36px !important; gap:2px !important; align-items:center !important}
+    .sem-root .sem-sidebar .sem-group-link {padding-right:7px !important; min-width:0 !important}
+    .sem-root .sem-group-link span {white-space:nowrap !important; text-overflow:ellipsis !important; overflow:hidden !important}
+    .sem-root .sem-sidebar .sem-edit-group {padding:0 !important; width:36px !important; justify-content:center !important}
+    .sem-root .sem-sidebar .sem-edit-group i {font-size:13px !important}
+    .sem-root.sem-building .sem-sidebar [inert] {opacity:.48 !important}
+    .sem-hero h2 {min-width:0 !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important}
+    .sem-root {--sem-builder-width:clamp(284px,26vw,338px) !important}
+    .sem-root.sem-building:not(.sem-floating) .sem-library {margin-right:calc(var(--sem-builder-width) + 10px) !important}
+    .sem-root .sem-builder {
+        display:flex !important; flex-direction:column !important; gap:12px !important; position:absolute !important; z-index:9 !important;
+        top:14px !important; right:12px !important; width:var(--sem-builder-width) !important; max-height:calc(100% - 28px) !important;
+        padding:14px !important; overflow:auto !important; overscroll-behavior:contain !important; scrollbar-width:thin !important;
+        border-radius:20px !important; border:1px solid var(--sem-border) !important;
+        background:linear-gradient(150deg,var(--sem-highlight),transparent 42%),var(--sem-tint) !important;
+        box-shadow:0 12px 40px #02061344,inset 0 1px #ffffff12 !important; color:var(--sem-text) !important;
     }
-
-    .sem-selection-bar .sem-button {
-        width: 38px;
-        padding-inline: 0;
+    .sem-root .sem-builder.sem-moved {left:var(--sem-x) !important; top:var(--sem-y) !important; right:auto !important}
+    .sem-root .sem-builder.sem-moved[popover], .sem-root .sem-drag-ghost[popover] {
+        position:fixed !important; margin:0 !important; right:auto !important; bottom:auto !important;
+        max-width:calc(100vw - 12px) !important; max-height:calc(100dvh - 12px) !important;
+    }
+    .sem-root .sem-drag-ghost[popover] {max-width:min(220px,calc(100vw - 12px)) !important; border:0 !important}
+    .sem-root .sem-builder[popover]::backdrop,.sem-root .sem-drag-ghost[popover]::backdrop {
+        background:transparent !important; pointer-events:none !important; backdrop-filter:none !important;
+    }
+    .sem-root.sem-nav-open .sem-builder.sem-moved[popover] {visibility:hidden !important}
+    .sem-root .sem-builder.sem-over {border-color:var(--sem-accent) !important; outline:3px solid var(--sem-highlight) !important}
+    .sem-root .sem-builder-header,.sem-builder-grip,.sem-builder-bar,.sem-builder-footer,.sem-member {
+        display:flex !important; align-items:center !important; gap:6px !important; min-width:0 !important; flex:none !important;
+    }
+    .sem-builder-grip {
+        flex:1 !important; min-height:36px !important; gap:10px !important; cursor:grab !important; touch-action:none !important; user-select:none !important;
+        font-weight:650 !important; font-size:calc(var(--sem-size) + 1px) !important;
+    }
+    .sem-builder-grip i {color:var(--sem-accent) !important}
+    .sem-builder-grip:active {cursor:grabbing !important}
+    .sem-root .sem-builder :is(.sem-builder-close,.sem-dock,.sem-remove-member,.sem-group-delete) {
+        padding:0 !important; border:none !important; width:34px !important; min-height:34px !important; background:none !important; flex:none !important;
+    }
+    .sem-builder:not(.sem-moved) .sem-dock {display:none !important}
+    .sem-root .sem-group-name {
+        min-height:42px !important; flex:none !important; width:100% !important; min-width:0 !important; padding:8px 11px !important; margin:0 !important;
+        background:var(--sem-wash) !important; border:1px solid var(--sem-line) !important; border-radius:11px !important;
+        font-size:16px !important; color:var(--sem-text) !important;
+    }
+    .sem-root .sem-group-error {color:var(--sem-danger) !important; font-size:var(--sem-sub) !important}
+    .sem-group-error:empty {display:none !important}
+    .sem-builder-bar {justify-content:space-between !important}
+    .sem-root .sem-builder .sem-members-count,.sem-root .sem-builder .sem-group-add {
+        min-height:34px !important; font-size:var(--sem-sub) !important; padding:3px 4px !important; background:none !important; border:none !important;
+    }
+    .sem-root .sem-builder .sem-group-add {color:var(--sem-accent) !important}
+    .sem-root .sem-builder .sem-members-count {pointer-events:none !important}
+    .sem-root .sem-builder .sem-members-count i {display:none !important}
+    .sem-root .sem-members {
+        min-height:80px !important; max-height:min(350px,43dvh) !important; overflow:auto !important;
+        overscroll-behavior:contain !important; scrollbar-width:thin !important; border-radius:12px !important; background:var(--sem-wash) !important;
+    }
+    .sem-group-empty {
+        display:flex !important; flex-direction:column !important; justify-content:center !important; align-items:center !important;
+        text-align:center !important; line-height:1.55 !important; gap:10px !important; min-height:137px !important; padding:16px !important;
+        border:1px dashed var(--sem-border) !important; border-radius:12px !important; color:var(--sem-muted) !important; font-size:var(--sem-sub) !important;
+    }
+    .sem-group-empty i {font-size:24px !important; color:var(--sem-accent) !important}
+    .sem-touch-hint {display:none !important}
+    .sem-member {padding:4px 5px 4px 11px !important; font-size:var(--sem-sub) !important}
+    .sem-member + .sem-member {border-top:1px solid var(--sem-line) !important}
+    .sem-member span {overflow-wrap:anywhere !important; flex:1 !important}
+    .sem-root .sem-member .sem-remove-member {color:var(--sem-muted) !important}
+    .sem-builder-footer {justify-content:flex-end !important}
+    .sem-root .sem-builder .sem-group-done {
+        min-height:42px !important; flex:1 !important; font-weight:650 !important; color:var(--sem-tint) !important; background:var(--sem-accent) !important;
+    }
+    .sem-root .sem-drag-ghost {
+        position:absolute !important; z-index:16 !important; pointer-events:none !important; left:var(--sem-x) !important; top:var(--sem-y) !important;
+        max-width:220px !important; overflow:hidden !important; white-space:nowrap !important; text-overflow:ellipsis !important;
+        padding:7px 12px !important; background:var(--sem-accent) !important; color:var(--sem-tint) !important; font-size:13px !important;
+        font-weight:650 !important; border-radius:10px !important; box-shadow:0 4px 18px #0005 !important;
+    }
+    .sem-root.sem-building .sem-card :is(.extension_actions,.extension_toggle,.sem-details,.sem-select-wrap) {display:none !important}
+    .sem-root.sem-building .sem-card {cursor:grab !important; user-select:none !important; -webkit-user-select:none !important; touch-action:pan-y !important}
+    .sem-root.sem-building .sem-card a {pointer-events:none !important}
+    .sem-root.sem-building .sem-card.sem-member-chosen {background:var(--sem-highlight) !important; border-color:var(--sem-accent) !important}
+    .sem-root.sem-building .sem-card .sem-pick {
+        grid-area:1/4 !important; width:40px !important; min-height:40px !important; padding:0 !important; touch-action:none !important; cursor:grab !important;
+        color:var(--sem-muted) !important; border:1px dashed var(--sem-border) !important; border-radius:12px !important;
+    }
+    .sem-root.sem-building .sem-card .sem-pick[aria-pressed=true] {
+        background:var(--sem-accent) !important; color:var(--sem-tint) !important; border-color:transparent !important;
+    }
+    .sem-root.sem-building.sem-list .sem-card .sem-pick {grid-area:1/6 !important}
+    .sem-root.sem-building.sem-list .sem-card .extension_text_block {grid-column:2/4 !important}
+    .sem-root.sem-building .sem-card .sem-status {grid-column:1/-1 !important}
+    .sem-root.sem-building.sem-list .sem-card .sem-status {grid-column:4/6 !important}
+    @container sem-cards (max-width:780px) {
+        .sem-root .sem-sort {width:44px !important; font-size:0 !important; padding:0 !important; gap:0 !important}
+        .sem-root .sem-selection-bar .sem-button span {display:none !important}
+        .sem-root .sem-selection-bar .sem-button {min-width:40px !important; padding:0 !important}
+        .sem-root.sem-list .sem-card.extension_block {grid-template-columns:44px minmax(0,1fr) 40px 92px 46px 42px !important; gap:6px !important}
+        .sem-list .sem-card:not(.sem-expanded) .extension_actions .btn_update::after {display:none !important}
+    }
+    @container sem-cards (max-width:615px) {
+        .sem-root.sem-building.sem-list .sem-card.extension_block {grid-template-columns:minmax(0,1fr) 42px !important; gap:6px !important}
+        .sem-root.sem-building.sem-list .sem-card :is(.extension_icon,.sem-status) {display:none !important}
+        .sem-root.sem-building.sem-list .sem-card .extension_text_block {grid-area:1/1 !important}
+        .sem-root.sem-building.sem-list .sem-card .sem-pick {grid-area:1/2 !important}
+        .sem-root .sem-results {display:none !important}
+        .sem-root .sem-card:not(.sem-expanded) .extension_actions .btn_update::after {display:none !important}
+        .sem-root .sem-quick-select span {display:none !important}
+        .sem-root .sem-quick-select {width:42px !important; padding:0 !important}
+    }
+    @container sem-cards (max-width:465px) {
+        .sem-root .sem-hero h2 {font-size:16px !important}
+        .sem-root .sem-hero {gap:5px !important}
+        .sem-root .sem-views button {width:36px !important}
+    }
+    @container sem-frame (max-width:865px) {
+        .sem-root .sem-sidebar {gap:1px !important}
+        .sem-sidebar .sem-caption {padding-block:3px !important}
+        .sem-root .sem-sidebar :is(.sem-button,.sem-filter) {min-height:40px !important; padding-block:6px !important}
+        .sem-sidebar .sem-caption:nth-of-type(3) {margin-top:2px !important}
+        .sem-sidebar .sem-landscape {display:none !important}
+    }
+    @media (max-width:722px) {
+        .sem-root.sem-building {--sem-sheet-height:145px !important}
+        .sem-root.sem-building.sem-show-members {--sem-sheet-height:min(66%,370px) !important}
+        .sem-root.sem-building:not(.sem-floating) .sem-library,.sem-root.sem-building .sem-library {margin-right:0 !important; height:calc(100% - var(--sem-sheet-height)) !important}
+        .sem-root .sem-builder,.sem-root .sem-builder.sem-moved {
+            --sem-sheet:1 !important; position:absolute !important; inset:auto 0 0 !important; width:100% !important; max-height:100% !important; height:var(--sem-sheet-height) !important;
+            display:grid !important; grid-template-columns:minmax(0,1fr) auto !important; grid-template-rows:35px 42px 38px auto minmax(0,1fr) !important;
+            padding:6px 10px 8px !important; gap:4px 8px !important; border-radius:16px 16px 0 0 !important; border-width:1px 0 0 !important;
+        }
+        .sem-root .sem-builder-header {grid-area:1/1/2/-1 !important}
+        .sem-builder-grip {cursor:default !important; touch-action:auto !important}
+        .sem-root .sem-builder .sem-dock,.sem-builder-grip i,.sem-desktop-hint {display:none !important}
+        .sem-root .sem-builder .sem-members-count {pointer-events:auto !important}
+        .sem-root .sem-builder .sem-members-count i,.sem-touch-hint {display:block !important}
+        .sem-builder .sem-members-count[aria-expanded=true] i {transform:rotate(180deg) !important}
+        .sem-root .sem-builder-bar {grid-area:3/1/4/-1 !important}
+        .sem-root .sem-builder-footer {grid-area:2/2 !important}
+        .sem-root .sem-builder .sem-group-done {padding-inline:9px !important}
+        .sem-builder-footer .sem-group-done i {display:none !important}
+        .sem-root .sem-group-name {grid-area:2/1 !important}
+        .sem-group-error {grid-area:4/1/5/-1 !important}
+        .sem-root.sem-building:has(.sem-group-error:not(:empty)) {--sem-sheet-height:185px !important}
+        .sem-root .sem-members {grid-area:5/1/6/-1 !important; min-height:0 !important; max-height:none !important}
+        .sem-root:not(.sem-show-members) .sem-members {display:none !important}
+        .sem-root.sem-building .sem-card,.sem-root.sem-building .sem-card .sem-pick {touch-action:pan-y !important; cursor:pointer !important}
+        .sem-root.sem-building .sem-tools {position:relative !important}
+    }
+    @container sem-frame (max-height:380px) {
+        .sem-root .sem-tools {position:relative !important}
+        .sem-root .sem-builder {gap:4px !important; padding-block:6px !important}
+        .sem-root .sem-builder:not(.sem-moved) {top:6px !important; max-height:calc(100% - 12px) !important}
+        .sem-root .sem-builder .sem-members {min-height:40px !important}
+    }
+    @media (max-width:722px) and (max-height:440px) {
+        .sem-root .sem-builder:not(.sem-moved) {top:auto !important}
+        .sem-root.sem-building.sem-show-members {--sem-sheet-height:90% !important}
+    }
+    @media (prefers-reduced-motion:reduce) {
+        .sem-root *, .sem-root *::before,.sem-profile-overlay {animation:none !important;transition:none !important}
     }
 }
-
-/* Keep the same theme on touch devices without expensive full-panel blur. */
-@media (max-width: 640px), (pointer: coarse) and (max-width: 1100px) {
-    .popup.sem-dialog,
-    .popup.sem-dialog::backdrop,
-    .popup.sem-dialog .popup-controls,
-    .sem-command-bar,
-    .sem-selection-bar,
-    .sem-appearance-panel,
-    .sem-profile-overlay {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-    }
-
-    .popup.sem-dialog,
-    .popup.sem-dialog[data-sem-independent="true"] {
-        background: var(--sem-glass-strong) !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .popup.sem-dialog .popup-content,
-    .sem-profile-list {
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .sem-command-bar {
-        background: var(--sem-glass-strong);
-    }
-
-    .sem-selection-bar {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .sem-section {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
-    }
-
-    .sem-profile-modal {
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
-    }
-
-    .sem-root .sem-native-action:hover,
-    .sem-root .sem-button:hover,
-    .sem-section-native-container .extension_block.sem-card:hover {
-        transform: none;
-    }
-}
-
-@media (pointer: coarse) {
-    .sem-root .sem-settings-button,
-    .sem-root .sem-appearance-close,
-    .sem-profile-close {
-        flex-basis: 44px;
-        width: 44px;
-        min-height: 44px;
-    }
-
-    .sem-root .sem-button,
-    .sem-filter,
-    .sem-profile-modal .sem-button,
-    .sem-section-actions .menu_button,
-    .sem-color-input {
-        min-height: 44px;
-    }
-
-    .sem-selection-bar .sem-button {
-        min-width: 44px;
-    }
-
-    .sem-card .extension_actions .menu_button {
-        width: 44px;
-        min-width: 44px;
-        height: 44px;
-        min-height: 44px;
-    }
-
-    .sem-card .extension_toggle {
-        width: 44px;
-        min-height: 44px;
-    }
-
-    .sem-card .extension_toggle input[type="checkbox"]::after {
-        content: '';
-        position: absolute;
-        top: -11px;
-        right: -3px;
-        bottom: -11px;
-        left: -3px;
-    }
-
-    .sem-select-wrap {
-        width: 44px;
-        height: 44px;
-    }
-}
-
-@media (pointer: coarse) and (min-width: 1101px) {
-    .sem-root .sem-native-action {
-        min-height: 44px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .sem-root *,
-    .sem-root *::before,
-    .sem-root *::after,
-    .sem-profile-overlay,
-    .sem-profile-overlay *,
-    .sem-profile-overlay *::before,
-    .sem-profile-overlay *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
-body.no-blur .popup.sem-dialog,
-body.no-blur .popup.sem-dialog::backdrop,
-body.no-blur .sem-command-bar,
-body.no-blur .sem-selection-bar,
-body.no-blur .sem-appearance-panel,
-body.no-blur .sem-profile-overlay,
-body.no-blur .popup.sem-dialog .popup-controls {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-    .popup.sem-dialog {
-        background: var(--SmartThemeBlurTintColor, #171522);
-    }
-}
-
-/* Solid fallback for Safari versions without color-mix(). */
-@supports not (color: color-mix(in srgb, #000000 50%, #ffffff)) {
-    .popup.sem-dialog,
-    .popup.sem-dialog[data-sem-independent="true"] {
-        --sem-accent: #9f86ff !important;
-        --sem-tint: #171522 !important;
-        --sem-secondary: rgba(92, 180, 255, 0.12) !important;
-        --sem-text: #f4f1ff !important;
-        --sem-muted: #aaa4b8 !important;
-        --sem-border: rgba(255, 255, 255, 0.24) !important;
-        --sem-glass: #171522 !important;
-        --sem-glass-strong: #211e2d !important;
-        --sem-surface: #282432 !important;
-        color: var(--sem-text) !important;
-        border-color: var(--sem-border) !important;
-        background: var(--sem-glass) !important;
-    }
-
-    .popup.sem-dialog .popup-controls,
-    .sem-appearance-panel,
-    .sem-selection-bar,
-    .sem-profile-modal {
-        border-color: var(--sem-border) !important;
-        background: var(--sem-glass-strong) !important;
-    }
-
-    .sem-section-native-container .extension_block.sem-card {
-        border-color: var(--sem-border) !important;
-        background: var(--sem-surface) !important;
-    }
-
-    .sem-root .sem-search-input {
-        color: var(--sem-text) !important;
-        border-color: var(--sem-border) !important;
-        background: #1c1926 !important;
-    }
-
-    .sem-root .sem-search-input:focus {
-        border-color: var(--sem-accent) !important;
-        box-shadow: 0 0 0 3px rgba(159, 134, 255, 0.16);
-    }
-
-    .sem-root .sem-native-action,
-    .sem-root .sem-button,
-    .sem-profile-modal .sem-button,
-    .sem-theme-swatch,
-    .sem-profile-row {
-        border-color: var(--sem-border);
-    }
-
-    .sem-root .sem-filter.is-active,
-    .sem-root .sem-settings-button.is-active {
-        color: var(--sem-accent) !important;
-        border-color: var(--sem-accent) !important;
-        background: var(--sem-surface) !important;
-    }
-
-    .sem-root .sem-native-action:focus-visible,
-    .sem-root .sem-button:focus-visible,
-    .sem-filter:focus-visible,
-    .sem-section-toggle:focus-visible,
-    .sem-profile-modal .sem-button:focus-visible,
-    .sem-card .extension_toggle input[type="checkbox"]:focus-visible {
-        outline: 2px solid var(--sem-accent);
-        outline-offset: 2px;
-    }
-
-    .sem-card .extension_toggle input[type="checkbox"]::before {
-        background: var(--sem-text);
-    }
-
-    .sem-card .extension_toggle input[type="checkbox"]:checked {
-        border-color: var(--sem-positive);
-        background: rgba(115, 217, 173, 0.35);
-    }
-
-    .sem-profile-check-visual,
-    .sem-select-visual {
-        border-color: var(--sem-muted);
-    }
-
-    .sem-profile-check:checked + .sem-profile-check-visual,
-    .sem-select:checked + .sem-select-visual {
-        border-color: var(--sem-accent);
-        background: var(--sem-accent);
-    }
-}
+@keyframes sem-profile-overlay-in {from {opacity:0} to {opacity:1}}

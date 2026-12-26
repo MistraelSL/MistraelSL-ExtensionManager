@@ -5,6 +5,7 @@ import {
     findExtension,
     installExtension,
 } from '../../../extensions.js';
+import { isAdmin } from '../../../user.js';
 
 const EXTENSION_NAME = 'MistraelSL Extension Manager';
 const ROOT_SELECTOR = '.extensions_info';
@@ -14,13 +15,20 @@ const PROFILE_VERSION = 1;
 const MAX_PROFILE_BYTES = 2 * 1024 * 1024;
 const MAX_PROFILE_EXTENSIONS = 500;
 const APPEARANCE_STORAGE_KEY = `${STORAGE_PREFIX}:appearance`;
+const WINDOW_SIZES = [0, 90, 100, 110, 125];
 const APPEARANCE_DEFAULTS = Object.freeze({
-    theme: 'native',
+    theme: 'aurora',
     customColor: '#9f86ff',
     glassOpacity: 74,
     fontScale: 100,
+    windowSize: 0,
 });
 const APPEARANCE_THEMES = Object.freeze({
+    aurora: {
+        accent: '#7de5d1', tint: '#101b26', secondary: 'rgba(63, 135, 162, .13)',
+        text: '#edf5fb', muted: '#a0b4c5', border: '#344956',
+        positive: '#7de5d1', warning: '#ffcb84', danger: '#ff9096',
+    },
     native: {
         accent: 'var(--SmartThemeQuoteColor, #9f86ff)',
         tint: 'var(--SmartThemeBlurTintColor, #171522)',
@@ -65,12 +73,44 @@ const SELF_FOLDER = decodeURIComponent(new URL('.', import.meta.url).pathname)
 
 const I18N = {
     en: {
-        title: 'Extension Manager',
-        subtitle: 'A calmer way to organize your SillyTavern extensions',
+        title: 'Extensions',
+        library: 'Library',
+        install: 'Install', repo: 'Repository URL', branchInput: 'Branch (optional)',
+        installScope: 'Install for', installMine: 'Just me', installAll: 'All users',
+        installRestricted: 'Only administrators can install for all users.',
+        trust: 'Extensions can access Tavern data. Install only from trusted sources.',
+        invalidRepo: 'Enter a direct HTTPS repository URL without parameters.',
+        duplicate: 'Already installed.', working: 'Installing…',
+        failed: 'Installation cancelled or failed.', done: 'Installed. Refresh the page to see changes.',
+        refresh: 'Refresh page',
+        tools: 'Tools',
+        tiles: 'Grid',
+        list: 'List',
+        aurora: 'Aurora',
+        clearSearch: 'Clear search',
+        nativeActions: 'Update extensions',
+        sort: 'Sort',
+        panelSize: 'Window size', autoSize: 'Auto',
+        exportTitle: 'Export extensions', exportStart: 'Start',
+        exportHint: 'The JSON file includes repository links, branches and enabled states. Chats, settings and groups stay here.',
+        exportCount: 'Third-party extensions · {count}',
+        groups: 'My groups', createGroup: 'Create group', editGroup: 'Edit group', groupName: 'Group name',
+        groupHelp: 'Drag extensions here or select their cards.',
+        groupHelpTouch: 'Tap cards to add or remove them.',
+        groupDone: 'Done', groupDelete: 'Delete group', groupConfirm: 'Delete this group? Extensions will stay installed.',
+        groupReset: 'Dock on the right', groupMove: 'Move panel', groupRemove: 'Remove from group',
+        groupExists: 'A group with this name already exists.', groupAdd: 'Add visible',
+        groupMembers: 'Selected', groupToggle: 'Show or hide selection',
+        groupSelect: 'Select for group', groupUnavailable: 'Unavailable',
+        groupStorage: 'Browser storage is unavailable. Changes are temporary.',
+        clearVisible: 'Deselect visible',
+        details: 'Actions',
+        resetFilters: 'Reset filters',
+        results: '{count} results',
         installed: 'installed',
         active: 'active',
         updates: 'updates',
-        search: 'Search extensions…',
+        search: 'Name or author…',
         all: 'All',
         enabled: 'Enabled',
         disabled: 'Disabled',
@@ -102,7 +142,7 @@ const I18N = {
         deleteMessage: 'You are about to permanently delete {count} extensions:\n\n{names}\n\nThis cannot be undone. Extension-specific cleanup is not run during bulk deletion, so saved extension data may remain.',
         deleting: 'Deleting {current} of {total}…',
         deleteComplete: '{count} extensions deleted. SillyTavern will reload.',
-        deletePartial: 'Deleted {success}; failed to delete {failed}. See the browser console for details.',
+        deletePartial: 'Deleted {success}; failed to delete {failed}.',
         deleteFailed: 'Could not delete the selected extensions.',
         exportProfile: 'Export',
         importProfile: 'Import',
@@ -132,12 +172,12 @@ const I18N = {
         profileNothingSelected: 'Select at least one extension to restore.',
         profileReadFailed: 'Could not read the extension backup.',
         profileExportFailed: 'Could not create or save the extension backup.',
-        appearanceOpen: 'Manager appearance',
+        appearanceOpen: 'Appearance',
         appearanceTitle: 'Appearance',
         appearanceHint: 'These settings affect only this manager.',
         appearanceClose: 'Close appearance settings',
         appearanceColors: 'Color scheme',
-        appearanceColorsHint: 'SillyTavern follows the app theme. Every other scheme is independent.',
+        appearanceColorsHint: 'SillyTavern uses the app’s colors and font. Other palettes use the manager’s own styles.',
         appearanceNative: 'SillyTavern',
         appearanceImperial: 'Imperial',
         appearanceAmethyst: 'Amethyst',
@@ -149,29 +189,61 @@ const I18N = {
         appearanceGlass: 'Glass visibility',
         appearanceGlassHint: 'Higher values make the panel less transparent.',
         appearanceFont: 'Text size',
-        appearanceFontHint: 'Relative to the font size selected in SillyTavern.',
+        appearanceFontHint: 'Text size inside the manager only.',
         appearanceReset: 'Reset appearance',
         modules: 'Extras API modules',
     },
     ru: {
-        title: 'Менеджер расширений',
-        subtitle: 'Спокойный и удобный порядок в расширениях SillyTavern',
+        title: 'Расширения',
+        library: 'Библиотека',
+        install: 'Установить', repo: 'Ссылка на репозиторий', branchInput: 'Ветка (необязательно)',
+        installScope: 'Кому установить', installMine: 'Только мне', installAll: 'Всем пользователям',
+        installRestricted: 'Для установки всем нужны права администратора.',
+        trust: 'Расширение получит доступ к данным Таверны. Устанавливай только из доверенных источников.',
+        invalidRepo: 'Нужна прямая HTTPS-ссылка на репозиторий без параметров.',
+        duplicate: 'Это расширение уже установлено.', working: 'Устанавливаю…',
+        failed: 'Установка отменена или не удалась.', done: 'Установлено. Обнови страницу, чтобы увидеть изменения.',
+        refresh: 'Обновить страницу',
+        tools: 'Инструменты',
+        tiles: 'Плитки',
+        list: 'Список',
+        aurora: 'Сияние',
+        clearSearch: 'Очистить поиск',
+        nativeActions: 'Обновить расширения',
+        sort: 'Сортировка',
+        panelSize: 'Размер окна', autoSize: 'Авто',
+        exportTitle: 'Экспорт расширений', exportStart: 'Начать',
+        exportHint: 'В JSON войдут ссылки на репозитории, ветки и состояние расширений. Чаты, настройки и группы останутся в Таверне.',
+        exportCount: 'Сторонние расширения · {count}',
+        groups: 'Мои группы', createGroup: 'Создать группу', editGroup: 'Изменить группу', groupName: 'Название группы',
+        groupHelp: 'Перетаскивай сюда расширения или отмечай карточки.',
+        groupHelpTouch: 'Нажимай на карточки, чтобы добавить или убрать их.',
+        groupDone: 'Готово', groupDelete: 'Удалить группу', groupConfirm: 'Удалить группу? Расширения останутся на месте.',
+        groupReset: 'Вернуть вправо', groupMove: 'Переместить панель', groupRemove: 'Убрать из группы',
+        groupExists: 'Группа с таким названием уже есть.', groupAdd: 'Добавить видимые',
+        groupMembers: 'Выбрано', groupToggle: 'Показать или скрыть выбранные',
+        groupSelect: 'Выбрать для группы', groupUnavailable: 'Недоступно',
+        groupStorage: 'Хранилище браузера недоступно. Изменения временные.',
+        clearVisible: 'Снять выбор',
+        details: 'Действия',
+        resetFilters: 'Сбросить фильтры',
+        results: 'Найдено · {count}',
         installed: 'установлено',
         active: 'включено',
         updates: 'обновлений',
-        search: 'Найти расширение…',
+        search: 'Имя или автор…',
         all: 'Все',
         enabled: 'Включённые',
         disabled: 'Выключенные',
         updateAvailable: 'Обновления',
-        builtIn: 'Комплектные расширения',
+        builtIn: 'Встроенные',
         builtInHint: 'Входят в SillyTavern и обновляются вместе с ним',
-        thirdParty: 'Установленные расширения',
+        thirdParty: 'Установленные',
         thirdPartyHint: 'Расширения, установленные из внешних репозиториев',
         collapse: 'Свернуть раздел',
         expand: 'Развернуть раздел',
         selected: 'Выбрано: {count}',
-        selectionSummary: 'Массовый выбор · выбрано: {count}',
+        selectionSummary: 'Выбрано · {count}',
         selectForBulk: 'Выбрать для массового действия',
         selectMode: 'Выбрать',
         selectVisible: 'Выбрать видимые',
@@ -191,7 +263,7 @@ const I18N = {
         deleteMessage: 'Будут безвозвратно удалены расширения ({count}):\n\n{names}\n\nЭто действие нельзя отменить. При массовом удалении индивидуальная очистка данных расширений не запускается, поэтому сохранённые настройки могут остаться.',
         deleting: 'Удаление: {current} из {total}…',
         deleteComplete: 'Удалено расширений: {count}. SillyTavern будет перезагружен.',
-        deletePartial: 'Удалено: {success}; не удалось удалить: {failed}. Подробности — в консоли браузера.',
+        deletePartial: 'Удалено: {success}; не удалось удалить: {failed}.',
         deleteFailed: 'Не удалось удалить выбранные расширения.',
         exportProfile: 'Экспорт',
         importProfile: 'Импорт',
@@ -221,12 +293,12 @@ const I18N = {
         profileNothingSelected: 'Выберите хотя бы одно расширение.',
         profileReadFailed: 'Не удалось прочитать резервную копию расширений.',
         profileExportFailed: 'Не удалось создать или сохранить резервную копию расширений.',
-        appearanceOpen: 'Внешний вид менеджера',
+        appearanceOpen: 'Оформление',
         appearanceTitle: 'Внешний вид',
         appearanceHint: 'Эти настройки меняют только окно менеджера.',
         appearanceClose: 'Закрыть настройки внешнего вида',
         appearanceColors: 'Цветовая схема',
-        appearanceColorsHint: 'SillyTavern наследует тему приложения. Остальные схемы полностью независимы.',
+        appearanceColorsHint: 'SillyTavern берёт цвета и шрифт из темы Таверны. Остальные палитры используют оформление менеджера.',
         appearanceNative: 'SillyTavern',
         appearanceImperial: 'Имперская',
         appearanceAmethyst: 'Аметист',
@@ -238,7 +310,7 @@ const I18N = {
         appearanceGlass: 'Видимость стекла',
         appearanceGlassHint: 'Чем выше значение, тем плотнее и заметнее панель.',
         appearanceFont: 'Размер текста',
-        appearanceFontHint: 'Относительно размера шрифта, выбранного в SillyTavern.',
+        appearanceFontHint: 'Меняет размер текста только в менеджере.',
         appearanceReset: 'Сбросить оформление',
         modules: 'Модули Extras API',
     },
@@ -258,8 +330,9 @@ function getLanguage() {
     return String(selectedLanguage || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
 }
 
+let locale;
 function t(key, values = {}) {
-    let text = I18N[getLanguage()]?.[key] ?? I18N.en[key] ?? key;
+    let text = I18N[locale ??= getLanguage()]?.[key] ?? I18N.en[key] ?? key;
     for (const [name, value] of Object.entries(values)) {
         text = text.replaceAll(`{${name}}`, String(value));
     }
@@ -299,9 +372,16 @@ function getNativeToggle(block) {
     return block.querySelector('.extension_toggle input[type="checkbox"]');
 }
 
-function hasUpdate(block) {
-    const button = block.querySelector('.btn_update');
-    return Boolean(button && !button.classList.contains('displayNone') && !button.hidden);
+function normalizeSearch(value) {
+    return value.toLowerCase().replace(/ё/g, 'е').replace(/[-_./\s]+/g, ' ').trim();
+}
+
+function canDelete(block) {
+    const action = block.querySelector('.btn_delete');
+    const id = normalizeExtensionName(block.dataset.name);
+    return Boolean(id && id !== '.' && id !== '..' && !/[\\/]/.test(id) &&
+        id.toLowerCase() !== SELF_FOLDER.toLowerCase() && action && !action.disabled && !action.hidden &&
+        !action.classList.contains('displayNone') && action.getAttribute('aria-disabled') !== 'true');
 }
 
 function isEnabled(block) {
@@ -317,13 +397,24 @@ function findDirectChild(root, descendant) {
     return current?.parentElement === root ? current : null;
 }
 
+const sessionSettings = new Map();
+function readSetting(key) {
+    if (sessionSettings.has(key)) return sessionSettings.get(key);
+    try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function writeSetting(key, value) {
+    try { localStorage.setItem(key, value); sessionSettings.delete(key); }
+    catch { sessionSettings.set(key, value); }
+}
+
 function getStorageBoolean(key, fallback) {
-    const value = localStorage.getItem(`${STORAGE_PREFIX}:${key}`);
+    const value = readSetting(`${STORAGE_PREFIX}:${key}`);
     return value === null ? fallback : value === 'true';
 }
 
 function setStorageBoolean(key, value) {
-    localStorage.setItem(`${STORAGE_PREFIX}:${key}`, String(Boolean(value)));
+    writeSetting(`${STORAGE_PREFIX}:${key}`, String(Boolean(value)));
 }
 
 function clampNumber(value, minimum, maximum, fallback) {
@@ -339,7 +430,7 @@ function normalizeHexColor(value, fallback = APPEARANCE_DEFAULTS.customColor) {
 function getAppearanceSettings() {
     let stored = {};
     try {
-        stored = JSON.parse(localStorage.getItem(APPEARANCE_STORAGE_KEY) || '{}');
+        stored = JSON.parse(readSetting(APPEARANCE_STORAGE_KEY) || '{}') ?? {};
     } catch {
         stored = {};
     }
@@ -350,11 +441,12 @@ function getAppearanceSettings() {
         customColor: normalizeHexColor(stored.customColor),
         glassOpacity: clampNumber(stored.glassOpacity, 50, 96, APPEARANCE_DEFAULTS.glassOpacity),
         fontScale: clampNumber(stored.fontScale, 85, 125, APPEARANCE_DEFAULTS.fontScale),
+        windowSize: WINDOW_SIZES.includes(stored.windowSize) ? stored.windowSize : APPEARANCE_DEFAULTS.windowSize,
     };
 }
 
 function saveAppearanceSettings(settings) {
-    localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(settings));
+    writeSetting(APPEARANCE_STORAGE_KEY, JSON.stringify(settings));
 }
 
 function applyAppearance(target, settings) {
@@ -373,8 +465,7 @@ function applyAppearance(target, settings) {
             danger: '#ff7587',
         }
         : APPEARANCE_THEMES[settings.theme] || APPEARANCE_THEMES.native;
-    const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const fontAdjustment = rootFontSize * ((settings.fontScale - 100) / 100);
+    const fontAdjustment = 16 * ((settings.fontScale - 100) / 100);
 
     target.style.setProperty('--sem-accent', selectedTheme.accent);
     target.style.setProperty('--sem-tint', selectedTheme.tint);
@@ -387,14 +478,31 @@ function applyAppearance(target, settings) {
     target.style.setProperty('--sem-danger', selectedTheme.danger);
     target.style.setProperty('--sem-glass-opacity', `${settings.glassOpacity}%`);
     target.style.setProperty('--sem-glass-strong-opacity', `${Math.min(100, settings.glassOpacity + 15)}%`);
-    target.style.setProperty('--sem-surface-opacity', `${Math.min(100, settings.glassOpacity + 6)}%`);
+    target.style.setProperty('--sem-font-scale', String(settings.fontScale / 100));
     target.style.setProperty('--sem-font-adjust', `${fontAdjustment.toFixed(2)}px`);
+    target.toggleAttribute('data-sem-sized', settings.windowSize !== 0);
+    target.style.setProperty('--sem-scale', String((settings.windowSize || 100) / 100));
     target.dataset.semTheme = settings.theme;
     if (settings.theme === 'native') {
         delete target.dataset.semIndependent;
     } else {
         target.dataset.semIndependent = 'true';
     }
+}
+
+function dismissOnBackdrop(panel) {
+    const outside = event => {
+        if (event.target !== panel) return false;
+        const box = panel.getBoundingClientRect();
+        return event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom;
+    };
+    let pressedOutside = false;
+    panel.addEventListener('pointerdown', event => { pressedOutside = outside(event); });
+    panel.addEventListener('click', event => {
+        if (pressedOutside && outside(event)) panel.close();
+        pressedOutside = false;
+    });
 }
 
 function makeAppearancePanel(target, settingsButton) {
@@ -409,8 +517,7 @@ function makeAppearancePanel(target, settingsButton) {
         });
     };
 
-    const panel = createElement('section', 'sem-appearance-panel');
-    panel.hidden = true;
+    const panel = createElement('dialog', 'sem-appearance-panel');
     panel.setAttribute('aria-label', t('appearanceTitle'));
 
     const header = createElement('header', 'sem-appearance-header');
@@ -440,6 +547,7 @@ function makeAppearancePanel(target, settingsButton) {
         nord: 'appearanceNord',
         emerald: 'appearanceEmerald',
         crimson: 'appearanceCrimson',
+        aurora: 'aurora',
         custom: 'appearanceCustom',
     };
 
@@ -535,16 +643,20 @@ function makeAppearancePanel(target, settingsButton) {
         const inputWrap = createElement('span', 'sem-range-wrap');
         const input = createElement('input', 'sem-range');
         input.type = 'range';
+        input.setAttribute('aria-label', label);
         input.min = String(minimum);
         input.max = String(maximum);
         input.value = String(value);
         const output = createElement('output', 'sem-range-output', `${value}${suffix}`);
-        input.addEventListener('input', () => {
-            const nextValue = Number(input.value);
-            output.textContent = `${nextValue}${suffix}`;
-            onInput(nextValue);
+        const preview = () => {
+            output.textContent = input.value + suffix;
+            onInput(Number(input.value));
+        };
+        input.addEventListener('input', preview);
+        input.addEventListener('change', () => {
+            preview();
+            saveAppearanceSettings(settings);
         });
-        input.addEventListener('change', () => saveAppearanceSettings(settings));
         inputWrap.append(input, output);
         row.append(copy, inputWrap);
         return row;
@@ -575,6 +687,31 @@ function makeAppearancePanel(target, settingsButton) {
         },
     });
 
+    const sizeControl = createElement('div', 'sem-size-control');
+    sizeControl.setAttribute('role', 'group');
+    sizeControl.setAttribute('aria-label', t('panelSize'));
+    sizeControl.append(createElement('strong', '', t('panelSize')));
+    const sizes = createElement('div', 'sem-sizes');
+    function syncSize() {
+        for (const button of sizes.children) {
+            button.setAttribute('aria-pressed', String(Number(button.dataset.size) === settings.windowSize));
+        }
+    }
+    for (const size of WINDOW_SIZES) {
+        const button = createElement('button', 'sem-button', size ? size + '%' : t('autoSize'));
+        button.type = 'button';
+        button.dataset.size = size;
+        button.onclick = () => {
+            if (settings.windowSize === size) return;
+            settings.windowSize = size;
+            saveAppearanceSettings(settings);
+            applyAppearance(target, settings);
+            syncSize();
+        };
+        sizes.append(button);
+    }
+    sizeControl.append(sizes);
+    syncSize();
     const footer = createElement('footer', 'sem-appearance-footer');
     const resetButton = createIconButton('fa-arrow-rotate-left', t('appearanceReset'), 'sem-appearance-reset');
     resetButton.addEventListener('click', () => {
@@ -585,36 +722,58 @@ function makeAppearancePanel(target, settingsButton) {
         const customSwatch = themeGrid.querySelector('[data-sem-theme="custom"]');
         customSwatch?.style.setProperty('--sem-swatch-accent', settings.customColor);
         customSwatch?.style.setProperty('--sem-swatch-tint', `color-mix(in srgb, ${settings.customColor} 17%, #171522)`);
-        const ranges = panel.querySelectorAll('.sem-range');
-        const outputs = panel.querySelectorAll('.sem-range-output');
-        if (ranges[0]) ranges[0].value = String(settings.glassOpacity);
-        if (ranges[1]) ranges[1].value = String(settings.fontScale);
-        if (outputs[0]) outputs[0].textContent = `${settings.glassOpacity}%`;
-        if (outputs[1]) outputs[1].textContent = `${settings.fontScale}%`;
+        syncSize();
+        for (const [control, value] of [[glassControl, settings.glassOpacity], [fontControl, settings.fontScale]]) {
+            control.querySelector('input').value = String(value);
+            control.querySelector('output').textContent = value + '%';
+        }
         refreshThemeSelection();
     });
     footer.appendChild(resetButton);
 
-    const setOpen = open => {
-        panel.hidden = !open;
-        settingsButton.classList.toggle('is-active', open);
-        settingsButton.setAttribute('aria-expanded', String(open));
-        if (open) {
-            const reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-            panel.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
-        }
-    };
+    const body = createElement('div', 'sem-appearance-body');
+    // A fixed-size sample stays visible when the mobile panel covers the library.
+    const sample = createElement('span', 'sem-appearance-sample');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.append(createElement('span', '', 'Аа'));
+    glassControl.prepend(sample);
+    glassControl.classList.add('sem-glass-control');
+    fontControl.classList.add('sem-font-control');
+    body.append(sizeControl, colorGroup, customRow, glassControl, fontControl);
+    panel.append(header, body, footer);
+    settingsButton.setAttribute('aria-haspopup', 'dialog');
     settingsButton.setAttribute('aria-expanded', 'false');
-    settingsButton.addEventListener('click', () => setOpen(panel.hidden));
-    closeButton.addEventListener('click', () => setOpen(false));
-    panel.addEventListener('keydown', event => {
-        if (event.key === 'Escape') {
-            setOpen(false);
-            settingsButton.focus();
-        }
+    closeButton.autofocus = true;
+    function alignPanel() {
+        // Scale the inert preview as a whole so the library keeps its columns and scroll position.
+        // Reserve room for the largest preset once, keeping the controls still while switching sizes.
+        const gap = 12;
+        const width = window.innerWidth;
+        const maxWidth = Math.min(1440 * Math.max(...WINDOW_SIZES) / 100, width - 2 * gap);
+        const available = width - panel.offsetWidth - 3 * gap;
+        const scale = Math.min(1, Math.max(0, available) / maxWidth);
+        const shift = Math.min(0, width / 2 - panel.offsetWidth - 2 * gap - maxWidth * scale / 2);
+        target.style.setProperty('--sem-preview-shift', shift + 'px');
+        target.style.setProperty('--sem-preview-scale', String(scale));
+        panel.style.setProperty('--sem-panel-left', (width + maxWidth * scale) / 2 + shift + gap + 'px');
+    }
+    settingsButton.addEventListener('click', () => {
+        if (panel.open) return;
+        panel.showModal();
+        body.scrollTop = 0;
+        alignPanel();
+        window.addEventListener('resize', alignPanel);
+        settingsButton.classList.add('is-active');
+        settingsButton.setAttribute('aria-expanded', 'true');
     });
-
-    panel.append(header, colorGroup, customRow, glassControl, fontControl, footer);
+    closeButton.onclick = () => panel.close();
+    panel.addEventListener('close', () => {
+        window.removeEventListener('resize', alignPanel);
+        settingsButton.classList.remove('is-active');
+        settingsButton.setAttribute('aria-expanded', 'false');
+    });
+    target.addEventListener('close', () => { if (panel.open) panel.close(); });
+    dismissOnBackdrop(panel);
     refreshThemeSelection();
     return panel;
 }
@@ -635,28 +794,91 @@ function decorateNativeToolbar(toolbar) {
     });
 }
 
+function setText(node, value) {
+    const next = String(value);
+    if (node.textContent !== next) node.textContent = next;
+}
+
+function refreshBlockState(block) {
+    if (!block) return;
+    const toggle = getNativeToggle(block);
+    const status = block.querySelector(':scope > .sem-status');
+    if (!status) return;
+    const state = !toggle || toggle.disabled ? 'missing' : toggle.checked ? 'enabled' : 'disabled';
+    status.className = 'sem-status is-' + state;
+    setText(status, t(state + 'Status'));
+}
+
+// Paths are local artwork. Unknown extensions retain Tavern's original icon.
+const GLYPHS = [
+    [/folder|папк/i, '#85e4cd', 'M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7Zm0 2h20'],
+    [/dock|кнопк|button/i, '#98beff', 'M3 4h7v7H3zM14 4h7v7h-7zM3 15h18v5H3z'],
+    [/gallery|image|photo|изображ|галере/i, '#d4a9ff', 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 4-6 5 7M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0'],
+    [/persona|avatar|портрет/i, '#f4b994', 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0'],
+    [/bookmark|заклад/i, '#afcfff', 'M5 4q0-1 1-1h12q1 0 1 1v17l-7-5-7 5z'],
+    [/chat|messag|ответ|диалог/i, '#f5a6bf', 'M8 18l-5 3 1-6Q-1 3 12 3q10 0 10 8 0 9-14 7Zm0-7h.15M12 11h.15M16 11h.15'],
+    [/manager|settings|настрой/i, '#93d4f4', 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zM13 10h4v4h-4zM7 16h4v4H7z'],
+    [/map|atlas|карт/i, '#9ed3fc', 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zm6-3v15m6-12v15'],
+    [/book|journal|stor(y|ies)|словар|летопис|истори|книг/i, '#ecd194', 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14'],
+    [/voice|tts|audio|реч|голос|звук|echo/i, '#f5a6bf', 'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4'],
+    [/note|замет|prompt/i, '#b8d7a4', 'M4 3h16v13l-5 5H4zM15 21v-5h5M8 8h8m-8 4h4'],
+    [/moon|ноч|атмосфер/i, '#c6b6ff', 'M20 15a9 9 0 1 1-11-12 9 9 0 0 0 11 12zM18 3v6m-3-3h6'],
+];
+
+function mountainScene() {
+    const tree = 'M0 0l-3 11 2-1-5 9 4-1-6 11 7-2v6h2v-6l7 2-6-11 4 1-5-9 2 1z';
+    const forest = Array.from({ length: 34 }, (_, i) => {
+        const height = 0.26 + ((i * 13) % 17) / 18 + Math.abs(i - 18) / 19;
+        return `<path transform="translate(${i * 7} ${252 - height * 26 + Math.sin(i / 4) * 9}) scale(${height})" d="${tree}"/>`;
+    });
+    return `<svg viewBox="0 0 230 265" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="#e1fff9"><path d="M147 57a22 22 0 1 0 24 31 25 25 0 0 1-24-31"/>
+        <path d="M55 60l1.5 6L62 68l-5.5 1.5L55 76l-1.5-6.5L48 68l5.5-2zM186 31l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
+        <path d="M24 99h2m56-68h2m40 14h1m68 68h1M45 25h1m47 70h1m70-78h1M212 63h1m-147 47h2m46 4h1" stroke="#fff" stroke-width="1.5"/></g>
+        <path fill="#548492" d="M0 155l49-27 19 10 20-6 31 15 23-10 9 5 42-31 37 18v136H0Z"/>
+        <path fill="#34586e" d="M0 118l38 40 14-7 40 31 26-11 25-16 12 6 35-27 40 34v97H0Z"/>
+        <path fill="#213e53" d="M0 165l29 12 10-2 58 26 45-16 34-4 54-34v118H0Z"/>
+        <path fill="#152d3e" d="M0 182l35 18 42 4 49 18 104-45v88H0Z"/>
+        <g fill="#0b1b29">${forest.join('')}<path d="M0 243q30 10 68-1t80 0 82-6v29H0Z"/></g></svg>`;
+}
+
 function decorateBlock(block, allowSelection) {
     block.classList.add('sem-card');
-    const nativeToggle = getNativeToggle(block);
-    const status = createElement('span', 'sem-status');
-
-    if (nativeToggle?.disabled) {
-        status.classList.add('is-missing');
-        status.textContent = t('missingStatus');
-    } else if (nativeToggle?.checked) {
-        status.classList.add('is-enabled');
-        status.textContent = t('enabledStatus');
-    } else {
-        status.classList.add('is-disabled');
-        status.textContent = t('disabledStatus');
+    block.appendChild(createElement('span', 'sem-status'));
+    const name = getDisplayName(block);
+    const toggle = getNativeToggle(block);
+    if (toggle && !toggle.hasAttribute('aria-label')) toggle.setAttribute('aria-label', name);
+    const icon = block.querySelector('.extension_icon');
+    if (icon) {
+        icon.title ||= icon.querySelector('i')?.title || '';
+        const match = GLYPHS.find(([pattern]) => pattern.test(name));
+        if (match) {
+            const [, color, path] = match;
+            icon.style.setProperty('--sem-icon', color);
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('aria-hidden', 'true');
+            const line = document.createElementNS(svg.namespaceURI, 'path');
+            line.setAttribute('d', path);
+            svg.append(line);
+            icon.append(svg);
+        }
     }
-
-    const textBlock = block.querySelector('.extension_text_block');
-    if (textBlock && !textBlock.querySelector(':scope > .sem-status')) {
-        textBlock.appendChild(status);
-    }
+    refreshBlockState(block);
 
     if (!allowSelection || block.querySelector(':scope > .sem-select-wrap')) return;
+
+    const actions = block.querySelector('.extension_actions');
+    if (actions) {
+        const more = createIconButton('fa-ellipsis', t('details'), 'sem-details');
+        more.querySelector('span').remove();
+        more.setAttribute('aria-expanded', 'false');
+        more.setAttribute('aria-label', t('details') + ' · ' + getDisplayName(block));
+        for (const action of actions.querySelectorAll('button[title]')) {
+            if (!action.getAttribute('aria-label')) action.setAttribute('aria-label', action.title);
+        }
+        block.append(more);
+    }
 
     const wrapper = createElement('label', 'sem-select-wrap');
     wrapper.title = t('selectForBulk');
@@ -676,52 +898,49 @@ function decorateBlock(block, allowSelection) {
     block.prepend(wrapper);
 }
 
-function makeSection({ key, title, hint, container, count, defaultExpanded, headerActions }) {
-    const section = createElement('section', `sem-section sem-section-${key}`);
-    const header = createElement('div', 'sem-section-header');
+function makeSection(container, key, title) {
+    const section = createElement('section', 'sem-section sem-section-' + key);
+    section.setAttribute('aria-label', title);
     const toggle = createElement('button', 'sem-section-toggle');
     toggle.type = 'button';
-
-    const icon = createElement('span', 'sem-section-icon');
-    icon.innerHTML = key === 'builtin'
-        ? '<i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i>'
-        : '<i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>';
-
-    const copy = createElement('span', 'sem-section-copy');
-    copy.append(
-        createElement('strong', 'sem-section-title', title),
-        createElement('small', 'sem-section-hint', hint),
-    );
-    const counter = createElement('span', 'sem-section-count', String(count));
-    const chevron = createElement('i', 'fa-solid fa-chevron-down sem-section-chevron');
-    chevron.setAttribute('aria-hidden', 'true');
-    toggle.append(icon, copy, counter, chevron);
-
-    const body = createElement('div', 'sem-section-body');
+    const icon = key === 'builtin' ? 'fa-cubes-stacked' : 'fa-puzzle-piece';
+    const count = createElement('span', 'sem-section-count');
+    const arrow = createElement('i', 'fa-solid fa-chevron-down sem-section-chevron');
+    const glyph = createElement('i', 'fa-solid sem-section-icon ' + icon);
+    glyph.setAttribute('aria-hidden', 'true');
+    arrow.setAttribute('aria-hidden', 'true');
+    toggle.append(glyph, createElement('span', 'sem-section-title', title), count, arrow);
     container.classList.add('sem-section-native-container');
-    body.appendChild(container);
-    header.appendChild(toggle);
-    if (headerActions) {
-        headerActions.classList.add('sem-section-actions');
-        header.appendChild(headerActions);
+    section.append(toggle, container);
+
+    const setting = 'section:' + key;
+    let preferred = getStorageBoolean(setting, key === 'external');
+    let temporary = false;
+    function expand(open) {
+        if (container.hidden !== !open) container.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.title = t(open ? 'collapse' : 'expand');
     }
-    section.append(header, body);
-
-    let expanded = getStorageBoolean(`section:${key}`, defaultExpanded);
-    const renderExpanded = () => {
-        section.classList.toggle('is-collapsed', !expanded);
-        body.hidden = !expanded;
-        toggle.setAttribute('aria-expanded', String(expanded));
-        toggle.title = expanded ? t('collapse') : t('expand');
+    toggle.onclick = () => {
+        const open = container.hidden;
+        if (!temporary) {
+            preferred = open;
+            setStorageBoolean(setting, open);
+        }
+        expand(open);
     };
-    toggle.addEventListener('click', () => {
-        expanded = !expanded;
-        setStorageBoolean(`section:${key}`, expanded);
-        renderExpanded();
-    });
-    renderExpanded();
-
-    return { section, counter };
+    function render(matches, grouped, reveal, changed) {
+        const wasHidden = section.hidden;
+        if (wasHidden !== !matches) section.hidden = !matches;
+        if (toggle.hidden === grouped) toggle.hidden = !grouped;
+        setText(count, matches);
+        // A search or a dedicated sidebar view must never hide matching cards.
+        if (!grouped || changed || wasHidden || temporary !== reveal) {
+            expand(!grouped || reveal || preferred);
+        }
+        temporary = reveal;
+    }
+    return { section, toggle, render };
 }
 
 function makeFilterButton(key, icon, label, active = false) {
@@ -739,15 +958,18 @@ function makeFilterButton(key, icon, label, active = false) {
 }
 
 async function confirmBulkDelete(blocks) {
-    const names = blocks.map(getDisplayName);
-    const visibleNames = names.slice(0, 8);
-    const remainder = names.length - visibleNames.length;
-    const namesText = `${visibleNames.map(name => `• ${name}`).join('\n')}${remainder > 0 ? `\n• … +${remainder}` : ''}`;
+    const names = blocks.map(block => getDisplayName(block) + ' (' + normalizeExtensionName(block.dataset.name) + ')');
+    const namesText = names.map(name => '• ' + name).join('\n');
     const message = t('deleteMessage', { count: names.length, names: namesText });
     const popupApi = globalThis.SillyTavern?.getContext?.()?.Popup?.show;
 
     if (popupApi?.confirm) {
-        return Boolean(await popupApi.confirm(t('deleteTitle'), message));
+        // Tavern renders strings as markup. Only an affirmative result authorizes deletion.
+        const content = createElement('div', '', message);
+        content.style.whiteSpace = 'pre-line';
+        content.style.textAlign = 'start';
+        const result = await popupApi.confirm(t('deleteTitle'), content.outerHTML);
+        return result === 1 || result === true;
     }
 
     return globalThis.confirm(`${t('deleteTitle')}\n\n${message}`);
@@ -763,8 +985,7 @@ async function deleteExtensionBlock(block) {
     });
 
     if (!response.ok) {
-        const details = await response.text();
-        throw new Error(details || `${response.status} ${response.statusText}`);
+        throw new Error('Deletion failed');
     }
 }
 
@@ -790,8 +1011,9 @@ function sanitizeRepositoryUrl(value) {
     }
 }
 
-async function getExtensionVersionDetails(block) {
+async function getExtensionVersionDetails(block, signal) {
     const response = await fetch('/api/extensions/version', {
+        signal,
         method: 'POST',
         headers: getRequestHeaders(),
         body: JSON.stringify({
@@ -825,6 +1047,65 @@ async function mapWithConcurrency(items, limit, mapper) {
 
     await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
     return results;
+}
+
+function openExportDialog(root, total, run) {
+    const parent = root.closest('dialog');
+    const modal = createElement('dialog', 'sem-export');
+    modal.setAttribute('aria-label', t('exportTitle'));
+    const icon = createElement('i', 'fa-solid fa-file-arrow-down');
+    icon.setAttribute('aria-hidden', 'true');
+    const badge = createElement('div', 'sem-export-icon');
+    badge.append(icon);
+    const label = createElement('strong', 'sem-export-count', t('exportCount', { count:total }));
+    label.setAttribute('role', 'status');
+    const meter = createElement('progress', 'sem-export-progress');
+    meter.setAttribute('aria-label', t('exportTitle'));
+    meter.max = Math.max(1, total);
+    meter.value = 0;
+    meter.hidden = true;
+    const actions = createElement('footer', 'sem-export-actions');
+    const cancel = createElement('button', 'sem-button sem-export-cancel', t('profileCancel'));
+    const start = createElement('button', 'sem-button sem-export-start', t('exportStart'));
+    start.type = cancel.type = 'button';
+    cancel.autofocus = true;
+    start.disabled = !total;
+    actions.append(cancel, start);
+    modal.append(badge, createElement('h3', '', t('exportTitle')), label,
+        createElement('p', '', t('exportHint')), meter, actions);
+    const controller = new AbortController();
+    const { signal } = controller;
+    const abort = () => {
+        controller.abort();
+        if (modal.open) modal.close();
+    };
+    function update(current) {
+        if (signal.aborted) return;
+        meter.value = current;
+        setText(label, t('profileExporting', { current, total }));
+    }
+    cancel.onclick = abort;
+    modal.oncancel = abort;
+    modal.onclose = () => {
+        controller.abort();
+        modal.remove();
+    };
+    parent?.addEventListener('close', abort, { signal });
+    start.onclick = async () => {
+        if (start.disabled || signal.aborted) return;
+        start.disabled = true;
+        start.hidden = true;
+        cancel.focus();
+        meter.hidden = false;
+        update(0);
+        try {
+            await run(signal, update);
+        } finally {
+            if (modal.open) modal.close();
+        }
+    };
+    root.append(modal);
+    modal.showModal();
 }
 
 function downloadProfile(profile) {
@@ -925,7 +1206,7 @@ function showImportPreview(dialog, extensions) {
         const selectableInputs = [];
 
         extensions.forEach((item, index) => {
-            const installed = findExtension(item.id);
+            const installed = findExtension('third-party/' + item.id);
             const isSelf = item.id.localeCompare(SELF_FOLDER, undefined, { sensitivity: 'accent' }) === 0;
             const canSelect = !isSelf && (Boolean(installed) || Boolean(item.repository));
             const row = createElement('label', 'sem-profile-row');
@@ -997,6 +1278,7 @@ function showImportPreview(dialog, extensions) {
             if (finished) return;
             finished = true;
             document.removeEventListener('keydown', onKeyDown, true);
+            dialog.removeEventListener('close', cancel);
             inertElements.forEach(([element, wasInert]) => {
                 element.inert = wasInert;
             });
@@ -1052,6 +1334,7 @@ function showImportPreview(dialog, extensions) {
             if (event.target === overlay) cancel();
         });
         document.addEventListener('keydown', onKeyDown, true);
+        dialog.addEventListener('close', cancel, { once: true });
         dialog.appendChild(overlay);
         for (const element of [...dialog.children]) {
             if (element === overlay || !(element instanceof HTMLElement)) continue;
@@ -1064,29 +1347,378 @@ function showImportPreview(dialog, extensions) {
     });
 }
 
+const GROUPS_KEY = STORAGE_PREFIX + ':groups';
+
+function groupCardId(block) {
+    const name = block.dataset.name || getNativeToggle(block)?.dataset.name;
+    return (block.querySelector('.sem-select') ? 'external:' : 'builtin:') + normalizeExtensionName(name);
+}
+
+function readGroups() {
+    try {
+        const entries = JSON.parse(readSetting(GROUPS_KEY) || '[]');
+        if (!Array.isArray(entries)) return [];
+        return entries.filter(item => item && typeof item.name === 'string' && item.name.trim() &&
+            typeof item.id === 'string' && Array.isArray(item.members))
+            .map(({ id, name, members }) => ({ id, name, members: new Set(members.filter(key => typeof key === 'string')) }));
+    } catch {
+        return [];
+    }
+}
+
+function iconOnly(icon, title, className) {
+    const button = createIconButton(icon, title, className);
+    button.querySelector('span').remove();
+    return button;
+}
+
+// Only the draft owns selection. No native Tavern checkboxes or message data are changed.
+function createGroupEditor({ root, cards, groups, current, initial, onFinish }) {
+    const members = new Set(initial);
+    const panel = createElement('section', 'sem-builder');
+    const title = current ? t('editGroup') : t('createGroup');
+    panel.setAttribute('aria-label', title);
+    const header = createElement('header', 'sem-builder-header');
+    const grip = createElement('div', 'sem-builder-grip');
+    grip.title = t('groupMove');
+    grip.append(createElement('i', 'fa-solid fa-grip-vertical'), createElement('strong', '', title));
+    const dock = iconOnly('fa-arrow-rotate-left', t('groupReset'), 'sem-dock');
+    const cancelButton = iconOnly('fa-xmark', t('profileCancel'), 'sem-builder-close');
+    header.append(grip, dock, cancelButton);
+
+    const name = createElement('input', 'sem-group-name');
+    name.type = 'text';
+    name.placeholder = t('groupName');
+    name.setAttribute('aria-label', name.placeholder);
+    name.autocomplete = 'off';
+    name.maxLength = 60;
+    name.value = current?.name || '';
+    const error = createElement('small', 'sem-group-error');
+    error.setAttribute('role', 'alert');
+    const bar = createElement('div', 'sem-builder-bar');
+    const counter = createIconButton('fa-chevron-down', t('groupMembers'), 'sem-members-count');
+    counter.title = t('groupToggle');
+    counter.removeAttribute('aria-label');
+    counter.setAttribute('aria-expanded', 'false');
+    const addVisible = createIconButton('fa-check-double', t('groupAdd'), 'sem-group-add');
+    bar.append(counter, addVisible);
+    const items = createElement('div', 'sem-members');
+    const empty = createElement('div', 'sem-group-empty');
+    empty.append(createElement('i', 'fa-solid fa-folder'),
+        createElement('span', 'sem-desktop-hint', t('groupHelp')),
+        createElement('span', 'sem-touch-hint', t('groupHelpTouch')));
+    const footer = createElement('footer', 'sem-builder-footer');
+    const done = createIconButton('fa-circle-check', t('groupDone'), 'sem-group-done');
+    const removeGroup = iconOnly('fa-trash-can', t('groupDelete'), 'sem-group-delete is-danger');
+    removeGroup.hidden = !current;
+    footer.append(removeGroup, done);
+    panel.append(header, name, error, bar, items, footer);
+    const ghost = createElement('div', 'sem-drag-ghost');
+    ghost.hidden = true;
+    root.append(panel, ghost);
+    root.classList.add('sem-building');
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    let labels = new Map();
+    const cardKeys = new WeakMap();
+    let drag;
+    let suppressClick = null;
+    const visible = card => !card.block.hidden && !card.block.parentElement?.hidden && root.contains(card.block);
+    function syncVisible() {
+        addVisible.disabled = !cards.some(card => !members.has(card.id) && visible(card));
+    }
+    function validate() {
+        const value = name.value.trim();
+        const duplicate = groups.some(group => group !== current && normalizeSearch(group.name) === normalizeSearch(value));
+        setText(error, duplicate ? t('groupExists') : '');
+        name.setAttribute('aria-invalid', String(duplicate));
+        done.disabled = !value || duplicate;
+    }
+    const rows = new Map();
+    const marks = new Map();
+    function displayMember(id) {
+        const row = createElement('div', 'sem-member');
+        rows.set(id, row);
+        const label = labels.get(id) || id.slice(id.indexOf(':') + 1) + ' · ' + t('groupUnavailable');
+        const remove = iconOnly('fa-xmark', t('groupRemove') + ' · ' + label, 'sem-remove-member');
+        remove.onclick = () => {
+            changeMember(id, false);
+            counter.focus({ preventScroll: true });
+        };
+        row.append(createElement('span', '', label), remove);
+        return row;
+    }
+    function updateCount() {
+        setText(counter.querySelector('span'), t('groupMembers') + ' · ' + members.size);
+        syncVisible();
+    }
+    function markCard(id) {
+        const entry = marks.get(id);
+        if (!entry) return;
+        const selected = members.has(id);
+        entry.block.classList.toggle('sem-member-chosen', selected);
+        entry.button.setAttribute('aria-pressed', String(selected));
+        entry.button.querySelector('i').className = selected ? 'fa-solid fa-circle-check' : 'fa-solid fa-plus';
+    }
+    function changeMember(id, add) {
+        if (add === members.has(id)) return;
+        if (add) {
+            members.add(id);
+            empty.remove();
+            items.append(displayMember(id));
+            items.scrollTop = items.scrollHeight;
+        } else {
+            members.delete(id);
+            rows.get(id)?.remove();
+            rows.delete(id);
+            if (!members.size) items.append(empty);
+        }
+        markCard(id);
+        updateCount();
+    }
+    function refresh() {
+        labels = new Map();
+        rows.clear();
+        marks.clear();
+        for (const { id, block } of cards) {
+            cardKeys.set(block, id);
+            const label = getDisplayName(block);
+            labels.set(id, label);
+            let pick = block.querySelector('.sem-pick');
+            if (!pick) {
+                pick = iconOnly('fa-plus', t('groupSelect') + ' · ' + label, 'sem-pick');
+                block.append(pick);
+            }
+            marks.set(id, { block, button:pick });
+            markCard(id);
+        }
+        items.replaceChildren(...(members.size ? Array.from(members, displayMember) : [empty]));
+        updateCount();
+    }
+
+    // A manual popover stays a descendant of the modal for focus and events,
+    // but is painted in the top layer outside the clipped Tavern dialog.
+    const topLayer = typeof panel.showPopover === 'function';
+    function lift(element) {
+        if (!topLayer || element.matches(':popover-open')) return;
+        element.popover = 'manual';
+        element.showPopover();
+    }
+    function lower(element) {
+        if (!topLayer || !element.hasAttribute('popover')) return;
+        if (element.matches(':popover-open')) element.hidePopover();
+        element.removeAttribute('popover');
+    }
+    function bounds() {
+        if (!topLayer) return root.getBoundingClientRect();
+        const view = window.visualViewport;
+        return {
+            left:view?.offsetLeft || 0, top:view?.offsetTop || 0,
+            width:view?.width ?? window.innerWidth, height:view?.height ?? window.innerHeight,
+        };
+    }
+    function resetPosition() {
+        lower(panel);
+        panel.classList.remove('sem-moved');
+        root.classList.remove('sem-floating');
+        panel.style.removeProperty('--sem-x');
+        panel.style.removeProperty('--sem-y');
+    }
+    function place(element, x, y) {
+        const area = bounds();
+        const left = Math.max(6, Math.min(x - area.left, area.width - element.offsetWidth - 6));
+        const top = Math.max(6, Math.min(y - area.top, area.height - element.offsetHeight - 6));
+        element.style.setProperty('--sem-x', (topLayer ? area.left + left : left) + 'px');
+        element.style.setProperty('--sem-y', (topLayer ? area.top + top : top) + 'px');
+    }
+    function position(x, y) {
+        if (!panel.classList.contains('sem-moved')) {
+            panel.classList.add('sem-moved');
+            root.classList.add('sem-floating');
+            lift(panel);
+        }
+        place(panel, x, y);
+    }
+    function keepInView() {
+        if (!panel.isConnected || !panel.classList.contains('sem-moved')) return;
+        if (getComputedStyle(panel).getPropertyValue('--sem-sheet').trim() === '1') {
+            stopDrag();
+            resetPosition();
+            return;
+        }
+        const rect = panel.getBoundingClientRect();
+        place(panel, rect.left, rect.top);
+    }
+    const resize = new ResizeObserver(keepInView);
+    resize.observe(root);
+    resize.observe(panel);
+    window.addEventListener('blur', stopDrag, { signal });
+    window.addEventListener('resize', keepInView, { signal });
+    window.visualViewport?.addEventListener('resize', keepInView, { signal });
+    window.visualViewport?.addEventListener('scroll', keepInView, { signal });
+    dock.onclick = resetPosition;
+    counter.onclick = () => {
+        const expanded = root.classList.toggle('sem-show-members');
+        counter.setAttribute('aria-expanded', String(expanded));
+    };
+    addVisible.onclick = () => {
+        const added = document.createDocumentFragment();
+        for (const card of cards) {
+            if (members.has(card.id) || !visible(card)) continue;
+            members.add(card.id);
+            added.append(displayMember(card.id));
+            markCard(card.id);
+        }
+        if (members.size) empty.remove();
+        items.append(added);
+        updateCount();
+    };
+    name.oninput = validate;
+    name.onkeydown = event => {
+        if (event.key === 'Enter' && !event.isComposing) {
+            event.preventDefault();
+            done.click();
+        }
+    };
+    name.addEventListener('focus', () => {
+        root.classList.remove('sem-show-members');
+        counter.setAttribute('aria-expanded', 'false');
+    });
+
+    function stopDrag() {
+        if (!drag) return;
+        const { source, pointer } = drag;
+        drag = null;
+        if (source.hasPointerCapture(pointer)) source.releasePointerCapture(pointer);
+        panel.classList.remove('sem-over');
+        lower(ghost);
+        ghost.hidden = true;
+    }
+    root.addEventListener('pointerdown', event => {
+        suppressClick = null;
+        if (event.button !== 0 || !event.isPrimary || drag) return;
+        const moving = grip.contains(event.target);
+        const block = event.target.closest('.sem-card');
+        if (!moving && !block) return;
+        const sheet = getComputedStyle(panel).getPropertyValue('--sem-sheet').trim() === '1';
+        // Let the browser pan the library except on the tablet drag handle.
+        if (!moving && event.pointerType === 'touch' && (sheet || !event.target.closest('.sem-pick'))) {
+            drag = { tap:true, source:block, pointer:event.pointerId, x:event.clientX, y:event.clientY };
+            return;
+        }
+        if (sheet) return;
+        const rect = panel.getBoundingClientRect();
+        const source = moving ? grip : block;
+        drag = { source, moving, pointer:event.pointerId, x:event.clientX, y:event.clientY,
+            dx:event.clientX - rect.left, dy:event.clientY - rect.top };
+        source.setPointerCapture(event.pointerId);
+    }, { signal });
+    root.addEventListener('dragstart', event => {
+        if (event.target.closest('.sem-card')) event.preventDefault();
+    }, { signal });
+    const overPanel = event => {
+        const box = panel.getBoundingClientRect();
+        return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+    };
+    root.addEventListener('pointermove', event => {
+        if (!drag || drag.pointer !== event.pointerId) return;
+        if (!drag.started && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+        if (drag.tap) { stopDrag(); return; }
+        drag.started = true;
+        const { clientX:x, clientY:y } = event;
+        if (drag.moving) {
+            position(x - drag.dx, y - drag.dy);
+        } else {
+            panel.classList.toggle('sem-over', overPanel(event));
+            if (ghost.hidden) {
+                ghost.textContent = labels.get(cardKeys.get(drag.source));
+                ghost.hidden = false;
+                lift(ghost);
+            }
+            place(ghost, x + 10, y - 38);
+        }
+    }, { signal });
+    root.addEventListener('pointerup', event => {
+        if (!drag || drag.pointer !== event.pointerId) return;
+        if (drag.tap && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) {
+            suppressClick = drag.source;
+            const id = cardKeys.get(drag.source);
+            changeMember(id, !members.has(id));
+        } else if (drag.started && !drag.moving) {
+            suppressClick = drag.source;
+            if (overPanel(event)) changeMember(cardKeys.get(drag.source), true);
+        }
+        stopDrag();
+    }, { signal });
+    for (const type of ['pointercancel', 'lostpointercapture']) {
+        root.addEventListener(type, event => {
+            if (drag?.pointer === event.pointerId) stopDrag();
+        }, { signal });
+    }
+
+    function finish(result) {
+        stopDrag();
+        lower(panel);
+        resize.disconnect();
+        controller.abort();
+        root.classList.remove('sem-building', 'sem-show-members', 'sem-floating');
+        for (const { block } of cards) {
+            block.querySelector('.sem-pick')?.remove();
+            block.classList.remove('sem-member-chosen');
+        }
+        panel.remove();
+        ghost.remove();
+        onFinish(result);
+    }
+    const cancel = () => finish(null);
+    cancelButton.onclick = cancel;
+    root.closest('dialog')?.addEventListener('close', cancel, { signal });
+    removeGroup.onclick = () => {
+        if (current && window.confirm(t('groupConfirm'))) finish({ remove:true });
+    };
+    done.onclick = () => {
+        validate();
+        if (!done.disabled) finish({ name:name.value.trim(), members });
+    };
+    validate();
+    refresh();
+    const frame = root.getBoundingClientRect();
+    const area = bounds();
+    if (topLayer && area.left + area.width - frame.right >= panel.offsetWidth + 20 &&
+        getComputedStyle(panel).getPropertyValue('--sem-sheet').trim() !== '1') {
+        position(frame.right + 12, frame.top + 14);
+    }
+    if (!matchMedia('(pointer:coarse)').matches) name.focus({ preventScroll:true });
+    return { refresh, syncVisible, cancel, pick(block, event) {
+        if (event.detail && suppressClick === block) { suppressClick = null; return; }
+        const id = cardKeys.get(block);
+        if (id) changeMember(id, !members.has(id));
+    } };
+}
+
 function enhanceManager(root) {
     if (!(root instanceof HTMLElement) || root.dataset.semEnhanced === 'true') return;
 
     const dialog = root.closest('.popup');
-    const allBlocks = [...root.querySelectorAll('.extension_block')];
-    const externalBlocks = allBlocks.filter(block => block.querySelector('.btn_delete'));
-    const builtInBlocks = allBlocks.filter(block => !block.querySelector('.btn_delete'));
     const nativeToolbar = root.querySelector(':scope > .extensions_toolbar');
-    const builtInContainer = builtInBlocks.length ? findDirectChild(root, builtInBlocks[0]) : null;
-    const externalContainer = externalBlocks.length
-        ? findDirectChild(root, externalBlocks[0])
-        : [...root.children].find(child => child.querySelector?.('.third_party_toolbar'));
-
-    if (!builtInContainer || !externalContainer) {
-        console.warn(`[${EXTENSION_NAME}] Could not identify the native extension sections.`);
-        return;
-    }
+    const allBlocks = [...root.querySelectorAll('.extension_block')];
+    const externalMarker = root.querySelector('.third_party_toolbar, .btn_delete, .extension_toggle input[data-name^="third-party/"]');
+    const externalContainer = findDirectChild(root, externalMarker);
+    if (!externalContainer) return;
+    const builtInBlocks = allBlocks.filter(block => !externalContainer.contains(block));
+    const builtInContainer = findDirectChild(root, builtInBlocks[0]);
+    if (!builtInContainer || builtInContainer === externalContainer ||
+        builtInBlocks.some(block => !builtInContainer.contains(block))) return;
+    const externalBlocks = allBlocks.filter(block => externalContainer.contains(block));
+    locale = getLanguage();
 
     root.dataset.semEnhanced = 'true';
     root.classList.add('sem-root');
     dialog?.classList.add('sem-dialog');
 
-    const externalHeader = externalContainer.querySelector(':scope > div:first-child');
+    const toolbarParent = externalContainer.querySelector('.third_party_toolbar')?.parentElement;
+    const externalHeader = toolbarParent !== externalContainer ? toolbarParent : null;
     const externalActions = externalHeader?.querySelector('.third_party_toolbar') || null;
     externalActions?.classList.add('sem-native-bulk-hidden');
     if (externalActions) externalHeader?.classList.add('sem-native-bulk-header-hidden');
@@ -1096,45 +1728,77 @@ function enhanceManager(root) {
     externalHeading?.remove();
     if (externalHeader && !externalHeader.children.length) externalHeader.remove();
 
-    allBlocks.forEach(block => decorateBlock(block, externalBlocks.includes(block)));
+    builtInBlocks.forEach(block => decorateBlock(block, false));
+    externalBlocks.forEach(block => decorateBlock(block, true));
     decorateNativeToolbar(nativeToolbar);
 
+    const sidebar = createElement('aside', 'sem-sidebar');
+    const brand = createElement('div', 'sem-brand', 'MistraelSL');
+    const star = createElement('span', 'sem-star');
+    star.innerHTML = '<svg aria-hidden="true" viewBox="0 0 42 42" fill="currentColor"><path d="M21 0Q24 17 42 21Q24 24 21 42Q17 24 0 21Q17 17 21 0"/><path opacity=".6" d="M5 5L21 15L37 5L27 21L37 37L21 27L5 37L15 21Z"/></svg>';
+    brand.prepend(star);
     const hero = createElement('header', 'sem-hero');
-    const brand = createElement('div', 'sem-brand');
-    const brandIcon = createElement('div', 'sem-brand-icon');
-    brandIcon.innerHTML = '<i class="fa-solid fa-layer-group" aria-hidden="true"></i>';
-    const brandCopy = createElement('div', 'sem-brand-copy');
-    const titleRow = createElement('div', 'sem-title-row');
+    const views = createElement('div', 'sem-views');
+    const tiles = createIconButton('fa-cubes-stacked', t('tiles'));
+    const list = createIconButton('fa-list', t('list'));
+    views.append(tiles, list);
+    function setList(enabled) {
+        root.classList.toggle('sem-list', enabled);
+        list.setAttribute('aria-pressed', String(enabled));
+        tiles.setAttribute('aria-pressed', String(!enabled));
+    }
+    setList(getStorageBoolean('list', false));
+    for (const button of [tiles, list]) {
+        button.onclick = () => {
+            setList(button === list);
+            setStorageBoolean('list', button === list);
+        };
+    }
     const settingsButton = createIconButton('fa-gear', t('appearanceOpen'), 'sem-settings-button');
-    settingsButton.querySelector('span')?.remove();
-    titleRow.append(createElement('h2', '', t('title')), settingsButton);
-    brandCopy.append(titleRow, createElement('p', '', t('subtitle')));
-    brand.append(brandIcon, brandCopy);
-
-    const metrics = createElement('div', 'sem-metrics');
-    const createMetric = (className, value, label) => {
-        const metric = createElement('span', `sem-metric ${className}`);
-        metric.append(createElement('strong', '', String(value)), createElement('small', '', label));
-        return metric;
-    };
-    const installedMetric = createMetric('is-installed', allBlocks.length, t('installed'));
-    const activeMetric = createMetric('is-active', allBlocks.filter(isEnabled).length, t('active'));
-    const updatesMetric = createMetric('is-updates', allBlocks.filter(hasUpdate).length, t('updates'));
-    metrics.append(installedMetric, activeMetric, updatesMetric);
-    hero.append(brand, metrics);
+    const menu = createIconButton('fa-bars', t('library'), 'sem-menu');
+    const shade = createElement('div', 'sem-shade');
+    const heading = createElement('h2', '', t('title'));
+    function showMenu(open) {
+        root.classList.toggle('sem-nav-open', open);
+        menu.setAttribute('aria-expanded', String(open));
+        if (open) sidebar.querySelector('.is-active')?.focus();
+        else if (sidebar.contains(document.activeElement)) menu.focus();
+    }
+    menu.onclick = () => showMenu(!root.classList.contains('sem-nav-open'));
+    menu.setAttribute('aria-expanded', 'false');
+    shade.onclick = () => showMenu(false);
+    hero.append(menu, heading, views);
     const appearancePanel = makeAppearancePanel(dialog || root, settingsButton);
 
     const commandBar = createElement('div', 'sem-command-bar');
-    const searchWrap = createElement('label', 'sem-search');
+    const searchWrap = createElement('div', 'sem-search');
     const searchIcon = createElement('i', 'fa-solid fa-magnifying-glass');
     searchIcon.setAttribute('aria-hidden', 'true');
     const search = createElement('input', 'text_pole sem-search-input');
     search.type = 'search';
     search.placeholder = t('search');
     search.setAttribute('aria-label', t('search'));
-    searchWrap.append(searchIcon, search);
+    const clearSearch = createIconButton('fa-xmark', t('clearSearch'), 'sem-clear');
+    clearSearch.hidden = true;
+    clearSearch.querySelector('span').remove();
+    const resultCount = createElement('span', 'sem-results');
+    resultCount.setAttribute('role', 'status');
+    searchWrap.append(searchIcon, search, resultCount, clearSearch);
     commandBar.appendChild(searchWrap);
-    if (nativeToolbar) commandBar.appendChild(nativeToolbar);
+    const toolbarButtons = nativeToolbar?.querySelectorAll(':scope > .sem-native-action');
+    const sortButton = toolbarButtons?.length >= 3 ? toolbarButtons[toolbarButtons.length - 1] : null;
+    if (sortButton) {
+        sortButton.classList.add('sem-sort');
+        sortButton.title = sortButton.textContent.trim() || t('sort');
+        sortButton.setAttribute('aria-label', sortButton.title);
+        commandBar.append(sortButton);
+    }
+    if (nativeToolbar) {
+        const more = createIconButton('fa-arrows-rotate', t('nativeActions'), 'sem-more');
+        more.setAttribute('aria-expanded', 'false');
+        more.onclick = () => more.setAttribute('aria-expanded', String(sidebar.classList.toggle('is-open')));
+        sidebar.append(more, nativeToolbar);
+    }
 
     const filterBar = createElement('div', 'sem-filter-bar');
     const filterOptions = createElement('div', 'sem-filter-options');
@@ -1150,16 +1814,34 @@ function enhanceManager(root) {
     profileInput.hidden = true;
     profileActions.append(exportButton, importButton);
     filterOptions.append(
-        makeFilterButton('all', '', t('all'), true),
+        makeFilterButton('all', 'fa-layer-group', t('all'), true),
+        makeFilterButton('external', 'fa-puzzle-piece', t('thirdParty')),
+        makeFilterButton('builtin', 'fa-cubes-stacked', t('builtIn')),
         makeFilterButton('enabled', 'fa-circle-check', t('enabled')),
         makeFilterButton('disabled', 'fa-circle-pause', t('disabled')),
         makeFilterButton('updates', 'fa-cloud-arrow-down', t('updateAvailable')),
     );
-    filterBar.append(filterOptions, profileActions, quickSelectButton);
+    filterBar.append(filterOptions);
+    const landscape = createElement('div', 'sem-landscape');
+    landscape.setAttribute('aria-hidden', 'true');
+    landscape.innerHTML = mountainScene();
+    const install = createIconButton('fa-plus', t('install'), 'sem-install');
+    const groupNav = createElement('div', 'sem-group-nav');
+    const createGroup = createIconButton('fa-plus', t('createGroup'), 'sem-create-group');
+    sidebar.prepend(brand, install, createElement('small', 'sem-caption', t('library')), filterBar,
+        createElement('small', 'sem-caption', t('groups')), createGroup, groupNav,
+        createElement('small', 'sem-caption', t('tools')));
+    sidebar.append(profileActions, settingsButton, landscape);
+    hero.append(quickSelectButton);
 
     const selectionBar = createElement('div', 'sem-selection-bar');
     selectionBar.hidden = true;
-    const selectionCount = createElement('strong', 'sem-selection-count', t('selectionSummary', { count: 0 }));
+    const selectionCount = createElement('strong', 'sem-selection-count');
+    selectionCount.setAttribute('role', 'status');
+    const summary = createElement('span', '', t('selectionSummary', { count: 0 }));
+    const smallCount = createElement('span', 'sem-small-count', '0');
+    smallCount.setAttribute('aria-hidden', 'true');
+    selectionCount.append(summary, smallCount);
     const selectVisibleButton = createIconButton('fa-check-double', t('selectVisible'));
     const cancelButton = createIconButton('fa-xmark', t('cancelSelection'));
     const enableButton = createIconButton('fa-power-off', t('enableSelected'), 'is-enable');
@@ -1168,25 +1850,10 @@ function enhanceManager(root) {
     const progress = createElement('span', 'sem-selection-progress');
     selectionBar.append(selectionCount, progress, selectVisibleButton, cancelButton, enableButton, disableButton, deleteButton);
 
-    const builtInSection = makeSection({
-        key: 'builtin',
-        title: t('builtIn'),
-        hint: t('builtInHint'),
-        container: builtInContainer,
-        count: builtInBlocks.length,
-        defaultExpanded: false,
-    });
-    const externalSection = makeSection({
-        key: 'external',
-        title: t('thirdParty'),
-        hint: t('thirdPartyHint'),
-        container: externalContainer,
-        count: externalBlocks.length,
-        defaultExpanded: true,
-    });
+    const builtInSection = makeSection(builtInContainer, 'builtin', t('builtIn'));
+    const externalSection = makeSection(externalContainer, 'external', t('thirdParty'));
 
     const modulesElement = [...root.children].find(child => {
-        if ([hero, appearancePanel, commandBar, filterBar, selectionBar, builtInSection.section, externalSection.section].includes(child)) return false;
         return child.querySelector?.('h3') && !child.querySelector('.extension_block');
     });
     if (modulesElement) {
@@ -1196,32 +1863,62 @@ function enhanceManager(root) {
     }
 
     const errorBlocks = [...root.children].filter(child => child.classList.contains('info-block'));
-    root.prepend(hero, appearancePanel, commandBar, filterBar, selectionBar);
-    root.append(...errorBlocks, builtInSection.section, externalSection.section);
-    if (modulesElement) root.appendChild(modulesElement);
-    root.appendChild(profileInput);
+    const tools = createElement('div', 'sem-tools');
+    const library = createElement('div', 'sem-library');
+
+    tools.append(hero, commandBar, selectionBar);
+    library.append(tools, ...errorBlocks, builtInSection.section, externalSection.section);
+    if (modulesElement) library.appendChild(modulesElement);
+    root.prepend(sidebar, shade, library, profileInput, appearancePanel);
+    sidebar.addEventListener('click', event => {
+        if (event.target.closest('button:not(.sem-more)')) showMenu(false);
+    }, true);
 
     let activeFilter = 'all';
     let selectionMode = false;
     let operationBusy = false;
     const noResults = createElement('div', 'sem-empty', t('noResults'));
+    const resetFilters = createElement('button', 'sem-button', t('resetFilters'));
+    resetFilters.type = 'button';
+    noResults.append(resetFilters);
     noResults.hidden = true;
-    root.insertBefore(noResults, modulesElement || null);
+    library.insertBefore(noResults, modulesElement || null);
 
-    const getSelectedBlocks = () => externalBlocks.filter(block => block.isConnected && block.querySelector('.sem-select')?.checked);
+    const searchIndex = block => normalizeSearch([getDisplayName(block), block.dataset.name, block.querySelector('.extension_author')?.textContent].join(' '));
+    const indexCard = block => ({
+        block,
+        id: groupCardId(block),
+        toggle: getNativeToggle(block),
+        update: block.querySelector('.btn_update'),
+        check: block.querySelector('.sem-select'),
+        text: searchIndex(block),
+    });
+    const cards = allBlocks.map(indexCard);
+    let activeGroup = null;
+    let editor = null;
+    const selectable = cards.filter(card => card.check && !card.check.disabled);
+    const visibleCards = () => externalContainer.hidden ? [] : selectable.filter(card => !card.block.hidden && externalContainer.contains(card.block));
+    const getSelectedBlocks = () => visibleCards().filter(card => card.check.checked).map(card => card.block);
 
     const updateSelection = () => {
-        const selected = getSelectedBlocks();
+        const visible = selectionMode ? visibleCards() : [];
+        const selected = visible.filter(card => card.check.checked);
         selectionBar.hidden = !selectionMode;
-        selectionCount.textContent = t('selectionSummary', { count: selected.length });
+        setText(summary, t('selectionSummary', { count: selected.length }));
+        setText(smallCount, selected.length);
+        const label = t(visible.length && visible.length === selected.length ? 'clearVisible' : 'selectVisible');
+        setText(selectVisibleButton.querySelector('span'), label);
+        selectVisibleButton.title = label;
+        selectVisibleButton.setAttribute('aria-label', label);
         root.classList.toggle('has-selection', selected.length > 0);
         selectionBar.querySelectorAll('button').forEach(button => {
             button.disabled = operationBusy;
         });
         if (!operationBusy) {
-            enableButton.disabled = selected.length === 0;
-            disableButton.disabled = selected.length === 0;
-            deleteButton.disabled = selected.length === 0;
+            selectVisibleButton.disabled = !visible.length;
+            enableButton.disabled = !selected.some(card => card.toggle && !card.toggle.disabled && !card.toggle.checked);
+            disableButton.disabled = !selected.some(card => card.toggle && !card.toggle.disabled && card.toggle.checked);
+            deleteButton.disabled = !selected.length || selected.some(card => !canDelete(card.block));
         }
     };
 
@@ -1230,112 +1927,262 @@ function enhanceManager(root) {
         exportButton.disabled = operationBusy;
         importButton.disabled = operationBusy;
         quickSelectButton.disabled = operationBusy;
+        root.setAttribute('aria-busy', String(operationBusy));
+        install.disabled = operationBusy;
+        createGroup.disabled = operationBusy;
+        groupNav.inert = operationBusy;
+        if (nativeToolbar) nativeToolbar.inert = operationBusy;
+        for (const element of [commandBar, filterOptions, builtInSection.section, externalSection.section]) {
+            element.inert = operationBusy;
+        }
         updateSelection();
     };
 
     const setSelectionMode = enabled => {
+        closeActions();
         selectionMode = Boolean(enabled);
         root.classList.toggle('is-selection-mode', selectionMode);
         quickSelectButton.classList.toggle('is-active', selectionMode);
         quickSelectButton.setAttribute('aria-pressed', String(selectionMode));
 
         if (!selectionMode) {
-            externalBlocks.forEach(block => {
-                const checkbox = block.querySelector('.sem-select');
-                if (checkbox) checkbox.checked = false;
-            });
+            clearSelection();
+            selectionBar.hidden = true;
+            root.classList.remove('has-selection');
         }
-
-        updateSelection();
+        applyFilters(true);
     };
 
-    const updateMetrics = () => {
-        installedMetric.querySelector('strong').textContent = String(allBlocks.filter(block => block.isConnected).length);
-        activeMetric.querySelector('strong').textContent = String(allBlocks.filter(block => block.isConnected && isEnabled(block)).length);
-        updatesMetric.querySelector('strong').textContent = String(allBlocks.filter(block => block.isConnected && hasUpdate(block)).length);
+    const counts = new Map([...filterOptions.children].map(filter => {
+        const label = createElement('small', 'sem-count');
+        filter.append(label);
+        return [filter.dataset.filter, label];
+    }));
+    const clearSelection = () => {
+        for (const { check } of selectable) check.checked = false;
     };
 
-    const searchTextByBlock = new Map(allBlocks.map(block => [
-        block,
-        `${getDisplayName(block)} ${block.dataset.name || ''}`.toLocaleLowerCase(),
-    ]));
-
-    const applyFilters = (refreshMetrics = true) => {
-        const query = search.value.trim().toLocaleLowerCase();
-        let visibleCount = 0;
-
-        for (const block of allBlocks) {
+    let frame = 0;
+    const applyFilters = (changed = false) => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        if (!root.isConnected) return;
+        const words = normalizeSearch(search.value).split(' ').filter(Boolean);
+        const totals = { all: 0, enabled: 0, disabled: 0, updates: 0, builtin: 0, external: 0 };
+        let builtin = 0, external = 0;
+        for (const card of cards) {
+            const { block, toggle, check, update } = card;
             if (!block.isConnected) continue;
-            const matchesSearch = !query || (searchTextByBlock.get(block) || '').includes(query);
-            const matchesFilter = activeFilter === 'all'
-                || (activeFilter === 'enabled' && isEnabled(block))
-                || (activeFilter === 'disabled' && !isEnabled(block))
-                || (activeFilter === 'updates' && hasUpdate(block));
-            const visible = matchesSearch && matchesFilter;
-            block.hidden = !visible;
-            if (visible) visibleCount += 1;
+            const matches = (!selectionMode || Boolean(check)) && words.every(word => card.text.includes(word));
+            const state = toggle?.checked ? 'enabled' : 'disabled';
+            const outdated = Boolean(update) && !update.hidden && !update.classList.contains('displayNone');
+            if (matches) {
+                totals.all++;
+                totals[check ? 'external' : 'builtin']++;
+                totals[state]++;
+                if (outdated) totals.updates++;
+            }
+            const visible = matches && (activeGroup ? activeGroup.members.has(card.id) : activeFilter === 'all' || activeFilter === state ||
+                activeFilter === (check ? 'external' : 'builtin') ||
+                (activeFilter === 'updates' && outdated));
+            if (block.hidden === visible) block.hidden = !visible;
+            if (!visible && check?.checked) check.checked = false;
+            if (visible) {
+                if (check) external++;
+                else builtin++;
+            }
         }
-
-        builtInSection.counter.textContent = String(builtInBlocks.filter(block => block.isConnected && !block.hidden).length);
-        externalSection.counter.textContent = String(externalBlocks.filter(block => block.isConnected && !block.hidden).length);
-        noResults.hidden = visibleCount !== 0;
-        if (refreshMetrics) updateMetrics();
+        for (const [key, node] of counts) setText(node, totals[key]);
+        const grouped = !activeGroup && activeFilter === 'all';
+        const reveal = words.length > 0 || selectionMode;
+        builtInSection.render(builtin, grouped, reveal, changed);
+        externalSection.render(external, grouped, reveal, changed);
+        if (openCard?.hidden) closeActions();
+        const found = builtin + external;
+        if (noResults.hidden !== Boolean(found)) noResults.hidden = Boolean(found);
+        if (clearSearch.hidden === Boolean(search.value)) clearSearch.hidden = !search.value;
+        setText(resultCount, words.length ? t('results', { count: found }) : '');
+        if (selectionMode) updateSelection();
+        editor?.syncVisible();
     };
-
-    filterBar.addEventListener('click', event => {
-        const button = event.target.closest('.sem-filter');
-        if (!button) return;
-        if (button === quickSelectButton) {
-            setSelectionMode(!selectionMode);
-            return;
-        }
-        activeFilter = button.dataset.filter || 'all';
-        filterOptions.querySelectorAll('.sem-filter').forEach(filter => {
-            const active = filter === button;
+    const scheduleFilter = () => {
+        if (!frame) frame = requestAnimationFrame(() => applyFilters());
+    };
+    function changeFilter(key, group = null) {
+        if (key === 'builtin' && selectionMode) setSelectionMode(false);
+        quickSelectButton.hidden = key === 'builtin' || Boolean(editor);
+        activeGroup = group;
+        activeFilter = key;
+        groupNav.querySelectorAll('.sem-group-link').forEach(button => {
+            const active = button.dataset.group === group?.id;
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+        setText(heading, group?.name ?? (key === 'all' ? t('title') : filterOptions.querySelector('[data-filter="' + key + '"] span').textContent));
+        library.scrollTop = 0;
+        if (root.parentElement?.classList.contains('popup-content')) root.parentElement.scrollTop = 0;
+        for (const filter of filterOptions.children) {
+            const active = filter.dataset.filter === key;
             filter.classList.toggle('is-active', active);
             filter.setAttribute('aria-pressed', String(active));
-        });
-        applyFilters(false);
-    });
-    search.addEventListener('input', () => applyFilters(false));
-
-    const refreshBlockState = block => {
-        const oldStatus = block.querySelector('.sem-status');
-        oldStatus?.remove();
-        block.classList.remove('sem-card');
-        decorateBlock(block, externalBlocks.includes(block));
-    };
-
-    allBlocks.forEach(block => {
-        const allowSelection = externalBlocks.includes(block);
-        if (allowSelection) {
-            block.querySelector('.sem-select')?.addEventListener('change', updateSelection);
         }
-        getNativeToggle(block)?.addEventListener('change', () => {
-            refreshBlockState(block);
-            applyFilters();
-        });
+        applyFilters(true);
+    }
+    filterOptions.addEventListener('click', event => {
+        const button = event.target.closest('.sem-filter');
+        if (button && !operationBusy) changeFilter(button.dataset.filter);
+    });
+    const groups = readGroups();
+    function renderGroupNav() {
+        const ids = new Set(cards.map(card => card.id));
+        groupNav.replaceChildren(...groups.map(group => {
+            const row = createElement('div', 'sem-group-row');
+            const button = createIconButton('fa-folder', group.name, 'sem-group-link');
+            button.dataset.group = group.id;
+            const count = [...group.members].filter(id => ids.has(id)).length;
+            button.append(createElement('small', 'sem-count', String(count)));
+            button.classList.toggle('is-active', activeGroup === group);
+            button.setAttribute('aria-pressed', String(activeGroup === group));
+            button.onclick = () => {
+                if (operationBusy || editor) return;
+                search.value = '';
+                changeFilter('group', group);
+            };
+            const edit = iconOnly('fa-pen', t('editGroup') + ' · ' + group.name, 'sem-edit-group');
+            edit.onclick = () => openGroupEditor(group);
+            row.append(button, edit);
+            return row;
+        }));
+    }
+    function openGroupEditor(current = null) {
+        if (operationBusy || editor) return;
+        closeActions();
+        if (appearancePanel.open) appearancePanel.close();
+        if (sidebar.classList.contains('is-open')) sidebar.querySelector('.sem-more').click();
+        const initial = current ? current.members : getSelectedBlocks().map(groupCardId);
+        if (selectionMode) setSelectionMode(false);
+        const previous = { key:activeFilter, group:activeGroup, text:search.value, top:library.scrollTop };
+        if (current || activeGroup) {
+            search.value = '';
+            changeFilter('all');
+        }
+        const controls = [createGroup, groupNav, install, settingsButton, profileActions,
+            sidebar.querySelector('.sem-more'), nativeToolbar, sortButton].filter(Boolean);
+        controls.forEach(control => control.inert = true);
+        quickSelectButton.hidden = true;
+        editor = createGroupEditor({ root, cards, groups, current, initial, onFinish(result) {
+            editor = null;
+            controls.forEach(control => control.inert = false);
+            if (!result) {
+                search.value = previous.text;
+                changeFilter(previous.key, previous.group);
+                library.scrollTop = previous.top;
+                return;
+            }
+            let saved = null;
+            if (result.remove) {
+                groups.splice(groups.indexOf(current), 1);
+            } else {
+                saved = current || { id:globalThis.crypto.randomUUID?.() || Date.now().toString(36) };
+                saved.name = result.name;
+                saved.members = result.members;
+                if (!current) groups.push(saved);
+            }
+            writeSetting(GROUPS_KEY, JSON.stringify(groups.map(group => ({ ...group, members:[...group.members] }))));
+            if (sessionSettings.has(GROUPS_KEY)) globalThis.toastr?.warning?.(t('groupStorage'));
+            renderGroupNav();
+            search.value = '';
+            changeFilter(saved ? 'group' : 'all', saved);
+        } });
+    }
+    createGroup.onclick = () => openGroupEditor();
+    renderGroupNav();
+    quickSelectButton.onclick = () => setSelectionMode(!selectionMode);
+    externalSection.toggle.addEventListener('click', () => {
+        if (selectionMode && externalContainer.hidden) {
+            clearSelection();
+            updateSelection();
+        }
     });
 
-    selectVisibleButton.addEventListener('click', () => {
-        externalBlocks.forEach(block => {
-            const checkbox = block.querySelector('.sem-select');
-            if (!block.hidden && checkbox && !checkbox.disabled) checkbox.checked = true;
-        });
-        updateSelection();
+    search.addEventListener('input', () => {
+        library.scrollTop = 0;
+        applyFilters(true);
     });
+    clearSearch.onclick = () => { search.value = ''; library.scrollTop = 0; applyFilters(true); search.focus(); };
+    resetFilters.onclick = () => { search.value = ''; changeFilter('all'); search.focus(); };
+
+    root.addEventListener('change', event => {
+        if (event.target.matches('.sem-select')) updateSelection();
+        if (event.target.matches('.extension_toggle input')) {
+            refreshBlockState(event.target.closest('.sem-card'));
+            applyFilters();
+        }
+    });
+    root.addEventListener('click', event => {
+        const target = event.target;
+        const card = target.closest('.sem-card');
+        if (openCard && !openCard.contains(target)) closeActions();
+        if (!card || operationBusy) return;
+        if (editor) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            editor.pick(card, event);
+            return;
+        }
+        if (target.closest('.sem-details')) {
+            if (openCard === card) closeActions();
+            else {
+                openCard = card;
+                card.classList.add('sem-expanded');
+                card.querySelector('.sem-details').setAttribute('aria-expanded', 'true');
+                const actions = card.querySelector('.extension_actions');
+                const bottom = actions.getBoundingClientRect().bottom - library.getBoundingClientRect().bottom;
+                if (bottom > 0) library.scrollBy(0, bottom + 8);
+            }
+        } else if (selectionMode && !target.closest('.sem-select-wrap, input, button')) {
+            event.preventDefault();
+            card.querySelector('.sem-select:not(:disabled)')?.click();
+        }
+    }, true);
+    let openCard;
+    function closeActions() {
+        openCard?.classList.remove('sem-expanded');
+        openCard?.querySelector('.sem-details')?.setAttribute('aria-expanded', 'false');
+        openCard = null;
+    }
+    root.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || operationBusy || appearancePanel.contains(event.target) || event.target.closest('.sem-installer, .sem-export')) return;
+        if (root.classList.contains('sem-nav-open')) showMenu(false);
+        else if (openCard) { openCard.querySelector('.sem-details')?.focus(); closeActions(); }
+        else if (search.value && event.target === search) clearSearch.click();
+        else if (editor) editor.cancel();
+        else if (search.value) clearSearch.click();
+        else if (selectionMode) setSelectionMode(false);
+        else if (sidebar.classList.contains('is-open')) sidebar.querySelector('.sem-more').click();
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+    selectVisibleButton.onclick = () => {
+        const visible = visibleCards();
+        const select = visible.some(card => !card.check.checked);
+        for (const card of visible) card.check.checked = select;
+        updateSelection();
+    };
     cancelButton.addEventListener('click', () => setSelectionMode(false));
 
     const toggleSelected = async enable => {
         if (operationBusy) return;
         const selected = getSelectedBlocks();
-        if (!selected.length) return;
+        if (!selected.length || !selectionMode) return;
 
         setOperationBusy(true);
         let success = 0;
         let failed = 0;
         try {
             for (const block of selected) {
+                if (!root.isConnected || !externalContainer.contains(block)) break;
                 const toggle = getNativeToggle(block);
                 if (!toggle || toggle.disabled || Boolean(toggle.checked) === enable) continue;
 
@@ -1354,9 +2201,8 @@ function enhanceManager(root) {
                     toggle.classList.toggle('toggle_disable', enable);
                     toggle.classList.toggle('checkbox_disabled', !enable);
                     success += 1;
-                } catch (error) {
+                } catch {
                     failed += 1;
-                    console.error(`[${EXTENSION_NAME}] Failed to toggle ${block.dataset.name}:`, error);
                 } finally {
                     toggle.disabled = false;
                     refreshBlockState(block);
@@ -1379,19 +2225,20 @@ function enhanceManager(root) {
     deleteButton.addEventListener('click', async () => {
         if (operationBusy) return;
         const selected = getSelectedBlocks();
-        if (!selected.length) return;
+        if (!selectionMode || !selected.length || !selected.every(canDelete)) return;
+        const ids = selected.map(block => block.dataset.name);
 
         setOperationBusy(true);
         let confirmed;
         try {
             confirmed = await confirmBulkDelete(selected);
-        } catch (error) {
-            console.error(`[${EXTENSION_NAME}] Bulk delete confirmation failed:`, error);
+        } catch {
             globalThis.toastr?.error?.(t('deleteFailed'));
             setOperationBusy(false);
             return;
         }
-        if (!confirmed) {
+        if (!confirmed || !root.isConnected || selected.some((block, i) =>
+            !externalContainer.contains(block) || block.dataset.name !== ids[i] || !canDelete(block))) {
             setOperationBusy(false);
             return;
         }
@@ -1402,14 +2249,18 @@ function enhanceManager(root) {
 
         for (let index = 0; index < selected.length; index += 1) {
             const block = selected[index];
+            if (!root.isConnected || !externalContainer.contains(block) ||
+                block.dataset.name !== ids[index] || !canDelete(block)) {
+                failed += selected.length - index;
+                break;
+            }
             progress.textContent = t('deleting', { current: index + 1, total: selected.length });
             try {
                 await deleteExtensionBlock(block);
                 block.remove();
                 success += 1;
-            } catch (error) {
+            } catch {
                 failed += 1;
-                console.error(`[${EXTENSION_NAME}] Failed to delete ${block.dataset.name}:`, error);
                 block.classList.add('sem-delete-failed');
             }
         }
@@ -1434,23 +2285,28 @@ function enhanceManager(root) {
         }
     });
 
-    exportButton.addEventListener('click', async () => {
-        if (operationBusy) return;
-        const blocksToExport = externalBlocks.filter(block => block.isConnected);
+    exportButton.setAttribute('aria-haspopup', 'dialog');
+    exportButton.addEventListener('click', () => {
+        if (operationBusy || root.querySelector('.sem-export[open]')) return;
+        const blocks = externalBlocks.filter(block => block.isConnected);
+        openExportDialog(root, blocks.length, (signal, update) => exportProfile(blocks, signal, update));
+    });
+
+    async function exportProfile(blocksToExport, signal, update) {
         setOperationBusy(true);
         let completed = 0;
 
         try {
             const extensions = await mapWithConcurrency(blocksToExport, 3, async block => {
+                signal.throwIfAborted();
                 let versionDetails = { branch: '', repository: '' };
                 try {
-                    versionDetails = await getExtensionVersionDetails(block);
-                } catch (error) {
-                    console.warn(`[${EXTENSION_NAME}] Could not read repository information for ${block.dataset.name}:`, error);
-                } finally {
-                    completed += 1;
-                    setButtonText(exportButton, t('profileExporting', { current: completed, total: blocksToExport.length }));
+                    versionDetails = await getExtensionVersionDetails(block, signal);
+                } catch {
+                    signal.throwIfAborted();
+                    // A missing remote is counted in the export summary.
                 }
+                update(++completed);
 
                 return {
                     id: normalizeExtensionName(block.dataset.name),
@@ -1471,6 +2327,7 @@ function enhanceManager(root) {
                 sillyTavernVersion: typeof context?.version === 'string' ? context.version : '',
                 extensions,
             };
+            if (signal.aborted || !root.isConnected || dialog?.open === false) return;
             downloadProfile(profile);
 
             const unavailable = extensions.filter(item => !item.repository).length;
@@ -1479,14 +2336,118 @@ function enhanceManager(root) {
             } else {
                 globalThis.toastr?.success?.(t('profileExported', { count: extensions.length }));
             }
-        } catch (error) {
-            console.error(`[${EXTENSION_NAME}] Profile export failed:`, error);
-            globalThis.toastr?.error?.(t('profileExportFailed'));
+        } catch {
+            if (!signal.aborted) globalThis.toastr?.error?.(t('profileExportFailed'));
         } finally {
-            setButtonText(exportButton, t('exportProfile'));
             setOperationBusy(false);
         }
-    });
+    }
+
+    install.onclick = () => {
+        if (operationBusy) return;
+        const modal = createElement('dialog', 'sem-installer');
+        modal.setAttribute('aria-label', t('install'));
+        const url = createElement('input', 'sem-url');
+        url.type = 'url';
+        url.maxLength = 500;
+        url.autocomplete = 'off';
+        url.placeholder = 'https://github.com/owner/extension';
+        const branch = createElement('input', 'sem-branch');
+        branch.placeholder = 'main';
+        branch.maxLength = 180;
+        const status = createElement('div', 'sem-install-status');
+        status.setAttribute('role', 'status');
+        const submit = createIconButton('fa-plus', t('install'), 'sem-install-submit');
+        const cancel = createIconButton('fa-xmark', t('profileCancel'));
+        const actions = createElement('div', 'sem-install-actions');
+        actions.append(cancel, submit);
+        modal.append(createElement('h3', '', t('install')));
+        for (const [field, key] of [[url, 'repo'], [branch, 'branchInput']]) {
+            const label = createElement('label', '', t(key));
+            label.append(field);
+            modal.append(label);
+        }
+        const scope = createElement('fieldset', 'sem-install-scope');
+        if (isAdmin()) {
+            scope.append(createElement('legend', '', t('installScope')));
+            for (const [value, key] of [['local', 'installMine'], ['global', 'installAll']]) {
+                const option = createElement('label');
+                const radio = createElement('input');
+                radio.type = 'radio';
+                radio.name = 'sem-install-target';
+                radio.value = value;
+                radio.checked = value === 'local';
+                option.append(radio, createElement('span', '', t(key)));
+                scope.append(option);
+            }
+            modal.append(scope);
+        }
+        modal.append(createElement('p', '', t('trust')), status, actions);
+        function validate() {
+            const raw = url.value.trim();
+            const clean = sanitizeRepositoryUrl(raw);
+            const match = clean && !/[?#@\\\s]/.test(raw) &&
+                clean.match(/^https:\/\/([\w.-]+)\/([\w.-]+(?:\/[\w.-]+)+)\/?$/i);
+            const repo = match && match[2].replace(/\.git$/i, '');
+            const id = repo && repo.split('/').pop();
+            const valid = id && /^[\w][\w.-]*$/.test(id) &&
+                (match[1].toLowerCase() !== 'github.com' || repo.split('/').length === 2);
+            const duplicate = valid && (findExtension('third-party/' + id) ||
+                externalBlocks.some(b => normalizeExtensionName(b.dataset.name).toLowerCase() === id.toLowerCase()));
+            submit.disabled = !valid || Boolean(duplicate);
+            setText(status, !raw ? '' : !valid ? t('invalidRepo') : duplicate ? t('duplicate') : match[1] + ' / ' + repo);
+            return submit.disabled ? null : clean.replace(/\/$/, '');
+        }
+        url.oninput = validate;
+        validate();
+        cancel.onclick = () => modal.close();
+        modal.oncancel = event => { if (operationBusy) event.preventDefault(); };
+        modal.onclose = () => modal.remove();
+        submit.onclick = async () => {
+            if (operationBusy) return;
+            const source = validate();
+            if (!source) return;
+            const forAll = Boolean(scope.querySelector('input[value="global"]:checked'));
+            if (forAll && !isAdmin()) {
+                setText(status, t('installRestricted'));
+                return;
+            }
+            setOperationBusy(true);
+            scope.disabled = submit.disabled = cancel.disabled = branch.disabled = url.disabled = true;
+            setText(status, t('working'));
+            let success = false;
+            try {
+                success = await installExtension(source, forAll, branch.value.trim());
+            } catch {
+                success = false;
+            } finally {
+                setOperationBusy(false);
+                cancel.disabled = false;
+            }
+            if (!success) {
+                scope.disabled = submit.disabled = branch.disabled = url.disabled = false;
+                setText(status, t('failed'));
+                return;
+            }
+            if (selectionMode) setSelectionMode(false);
+            search.value = '';
+            changeFilter('external');
+            const folder = source.split('/').pop().replace(/\.git$/i, '').toLowerCase();
+            const added = externalBlocks.find(b => !b.hidden && normalizeExtensionName(b.dataset.name).toLowerCase() === folder);
+            if (added) {
+                modal.close();
+                added.scrollIntoView({ block: 'nearest' });
+                return;
+            }
+            setText(status, t('done'));
+            setButtonText(submit, t('refresh'));
+            submit.disabled = false;
+            submit.onclick = () => location.reload();
+        };
+        root.append(modal);
+        modal.showModal();
+        url.focus();
+    };
 
     importButton.addEventListener('click', () => {
         if (operationBusy) return;
@@ -1507,8 +2468,13 @@ function enhanceManager(root) {
         let extensions;
         try {
             extensions = parseProfile(await file.text());
+            // Show the actual destination before the user approves an imported profile.
+            if (!isAdmin()) {
+                for (const item of extensions) {
+                    if (item.global && !findExtension('third-party/' + item.id)) item.global = false;
+                }
+            }
         } catch (error) {
-            console.error(`[${EXTENSION_NAME}] Profile import validation failed:`, error);
             globalThis.toastr?.error?.(error instanceof Error ? error.message : t('profileInvalid'));
             setOperationBusy(false);
             importButton.focus();
@@ -1529,16 +2495,17 @@ function enhanceManager(root) {
                 setButtonText(importButton, t('profileImporting', { current: index + 1, total: selected.length }));
 
                 try {
-                    let current = findExtension(item.id);
+                    let current = findExtension('third-party/' + item.id);
                     if (!current) {
                         if (!item.repository) throw new Error('Missing repository URL');
                         const success = await installExtension(item.repository, item.global, item.branch);
                         if (!success) throw new Error('Native extension installation was cancelled or failed');
                         installed += 1;
-                        current = findExtension(item.id);
+                        current = findExtension('third-party/' + item.id);
                     }
 
-                    const extensionName = current?.name || `third-party/${item.id}`;
+                    if (!current) throw new Error('Extension not found after install');
+                    const extensionName = current.name;
                     const currentlyEnabled = current?.enabled ?? true;
                     if (item.enabled !== currentlyEnabled) {
                         if (item.enabled) {
@@ -1548,9 +2515,8 @@ function enhanceManager(root) {
                         }
                         configured += 1;
                     }
-                } catch (error) {
+                } catch {
                     failed += 1;
-                    console.error(`[${EXTENSION_NAME}] Failed to restore ${item.id}:`, error);
                 }
             }
 
@@ -1573,21 +2539,57 @@ function enhanceManager(root) {
         }
     });
 
-    let mutationQueued = false;
-    const stateObserver = new MutationObserver(() => {
-        if (mutationQueued) return;
-        mutationQueued = true;
-        requestAnimationFrame(() => {
-            mutationQueued = false;
-            applyFilters();
-        });
+    const authorCards = new WeakMap();
+    const stateObserver = new MutationObserver(records => {
+        let changed = false;
+        for (const { target } of records) {
+            const card = authorCards.get(target);
+            if (card) {
+                card.text = searchIndex(card.block);
+                changed ||= Boolean(search.value);
+                continue;
+            }
+            changed = true;
+            if (target.matches('.extension_toggle input')) refreshBlockState(target.closest('.sem-card'));
+        }
+        if (changed) scheduleFilter();
     });
-    externalBlocks.forEach(block => {
-        const updateButton = block.querySelector('.btn_update');
-        if (updateButton) stateObserver.observe(updateButton, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    function watchCard(card) {
+        const { update, toggle } = card;
+        // Tavern appends the author after its asynchronous update check.
+        const author = card.block.querySelector('.extension_author');
+        if (author) {
+            authorCards.set(author, card);
+            stateObserver.observe(author, { childList: true });
+        }
+        if (update) stateObserver.observe(update, { attributeFilter: ['class', 'hidden'] });
+        if (toggle) stateObserver.observe(toggle, { attributeFilter: ['class', 'disabled', 'checked'] });
+    }
+    cards.forEach(watchCard);
+    const rowsObserver = new MutationObserver(records => {
+        if (!records.some(record => [...record.addedNodes, ...record.removedNodes]
+            .some(node => node.matches?.('.extension_block')))) return;
+        if (openCard && !root.contains(openCard)) closeActions();
+        for (const list of [externalBlocks, cards, selectable]) list.length = 0;
+        stateObserver.disconnect();
+        for (const block of root.querySelectorAll('.extension_block')) {
+            const thirdParty = externalContainer.contains(block);
+            if (!thirdParty && !builtInContainer.contains(block)) continue;
+            if (thirdParty) externalBlocks.push(block);
+            if (!block.classList.contains('sem-card')) decorateBlock(block, thirdParty);
+            const card = indexCard(block);
+            cards.push(card);
+            if (card.check && !card.check.disabled) selectable.push(card);
+            watchCard(card);
+        }
+        editor?.refresh();
+        renderGroupNav();
+        scheduleFilter();
     });
+    for (const container of [externalContainer, builtInContainer]) rowsObserver.observe(container, { childList: true });
+    // The popup can be reopened. Both observers only reference its own subtree.
 
-    applyFilters();
+    applyFilters(true);
     updateSelection();
 }
 
@@ -1609,28 +2611,25 @@ function init() {
         if (containingManager?.dataset.semEnhanced === 'true') return;
         if (!containingManager && node.children.length === 0) return;
 
-        for (const root of pendingScanRoots) {
-            if (root === node || root.contains(node)) return;
-        }
-        for (const root of pendingScanRoots) {
-            if (node.contains(root)) pendingScanRoots.delete(root);
-        }
-        pendingScanRoots.add(node);
+        pendingScanRoots.add(containingManager || node);
 
         if (scanQueued) return;
         scanQueued = true;
         requestAnimationFrame(() => {
-            const roots = [...pendingScanRoots];
-            pendingScanRoots.clear();
             scanQueued = false;
-            roots.forEach(root => {
-                if (root.isConnected) scanForManagers(root);
-            });
+            for (const root of pendingScanRoots) {
+                if (!root.isConnected) continue;
+                let ancestor = root.parentElement;
+                while (ancestor && !pendingScanRoots.has(ancestor)) ancestor = ancestor.parentElement;
+                if (!ancestor) scanForManagers(root);
+            }
+            pendingScanRoots.clear();
         });
     };
 
     const observer = new MutationObserver(mutations => {
         for (const mutation of mutations) {
+            if (!mutation.addedNodes.length || mutation.target.closest?.('#chat, .sem-root, #send_form')) continue;
             mutation.addedNodes.forEach(queueManagerScan);
         }
     });
