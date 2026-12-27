@@ -942,7 +942,7 @@
         .sem-root .sem-section-native-container {grid-template-columns:repeat(2,minmax(0,1fr)) !important}
         .sem-root .sem-selection-bar .sem-button span {display:none !important}
         .sem-root .sem-selection-bar .sem-button {min-width:40px !important; padding:0 !important}
-        .sem-root.sem-list .sem-card.extension_block {grid-template-columns:44px minmax(0,1fr) 40px 92px 46px 38px !important; gap:6px !important}
+        .sem-root.sem-list .sem-card.extension_block {grid-template-columns:44px minmax(0,1fr) 40px 92px 46px 42px !important; gap:6px !important}
         .sem-list .sem-card:not(.sem-expanded) .extension_actions .btn_update::after {display:none !important}
     }
     @media (max-width:880px) {
@@ -981,14 +981,6 @@
         .sem-card:not(.sem-expanded) .extension_actions .btn_update::after {display:none !important}
         .sem-root .sem-card .extension_author:empty {display:none !important}
         .sem-root .sem-card .extension_version {overflow-wrap:anywhere !important; min-width:0 !important}
-        .sem-root.sem-list .sem-card.extension_block {grid-template-columns:minmax(0,1fr) 38px 44px 38px !important; gap:4px !important; padding:10px 0 !important}
-        .sem-root.sem-list .sem-card .extension_icon, .sem-root.sem-list .sem-card .sem-status {display:none !important}
-        .sem-root.sem-list .sem-card .sem-status.is-missing {display:flex !important; grid-area:2/1/3/-1 !important}
-        .sem-root.sem-list .sem-card .extension_text_block {grid-area:1/1 !important}
-        .sem-root.sem-list .sem-card .extension_toggle {grid-area:1/3 !important}
-        .sem-root.sem-list .sem-card :is(.sem-details,.sem-select-wrap) {grid-area:1/4 !important}
-        .sem-root.sem-list .sem-card:not(.sem-expanded) .extension_actions .btn_update {grid-area:1/2 !important}
-        .sem-root.sem-list.is-selection-mode .sem-card .extension_text_block {grid-column:1/4 !important}
         .sem-root .sem-expanded .extension_actions {inset:55px 3px auto !important}
         .sem-root .sem-expanded .extension_actions .menu_button {padding:7px 5px !important}
         .sem-selection-bar {gap:4px !important}
@@ -1168,12 +1160,18 @@
     .sem-root.sem-building.sem-list .sem-card .sem-status {grid-column:4/6 !important}
     @container sem-cards (max-width:780px) {
         .sem-root .sem-sort {width:44px !important; font-size:0 !important; padding:0 !important; gap:0 !important}
-        .sem-root .sem-selection-bar .sem-button span {display:none !important}
-        .sem-root .sem-selection-bar .sem-button {min-width:40px !important; padding:0 !important}
-        .sem-root.sem-list .sem-card.extension_block {grid-template-columns:44px minmax(0,1fr) 40px 92px 46px 42px !important; gap:6px !important}
-        .sem-list .sem-card:not(.sem-expanded) .extension_actions .btn_update::after {display:none !important}
     }
+    /* Keep column tracks and cell positions under the same container query. */
     @container sem-cards (max-width:615px) {
+        .sem-root.sem-list .sem-card.extension_block {grid-template-columns:minmax(0,1fr) 38px 46px 42px !important; gap:4px !important; padding:10px 0 !important}
+        .sem-root.sem-list .sem-card .extension_icon, .sem-root.sem-list .sem-card .sem-status {display:none !important}
+        .sem-root.sem-list .sem-card .sem-status.is-missing {display:flex !important; grid-area:2/1/3/-1 !important}
+        .sem-root.sem-list .sem-card .extension_text_block {grid-area:1/1 !important}
+        .sem-root.sem-list .sem-card .extension_toggle {grid-area:1/3 !important}
+        .sem-root.sem-list .sem-card :is(.sem-details,.sem-select-wrap) {grid-area:1/4 !important}
+        .sem-root.sem-list .sem-card:not(.sem-expanded) .extension_actions .btn_update {grid-area:1/2 !important}
+        .sem-root.sem-list.is-selection-mode .sem-card .extension_text_block {grid-column:1/4 !important}
+        .sem-root.sem-list .sem-card:not(.sem-expanded) .extension_actions .btn_update {width:38px !important; min-width:0 !important; padding-inline:0 !important; justify-content:center !important}
         .sem-root.sem-building.sem-list .sem-card.extension_block {grid-template-columns:minmax(0,1fr) 42px !important; gap:6px !important}
         .sem-root.sem-building.sem-list .sem-card :is(.extension_icon,.sem-status) {display:none !important}
         .sem-root.sem-building.sem-list .sem-card .extension_text_block {grid-area:1/1 !important}
